@@ -27,7 +27,8 @@ public class HexPiece : MonoBehaviour {
         isSelected = !isSelected;
     }
 
-    public void Initialize(Vector3Int startPos) {
+    public void Initialize(Vector3Int startPos, HexBoard board) {
+        hexBoard = board;
         currentPosition = startPos;
         transform.position = hexBoard.tilemap.CellToWorld(startPos);
         hexBoard.SetOccupied(currentPosition, true);

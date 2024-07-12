@@ -14,6 +14,6 @@ public class GameManager : MonoBehaviour
     {
         GameObject pieceObj = Instantiate(hexPiecePrefab, hexBoard.tilemap.CellToWorld(pos), Quaternion.identity);
         HexPiece hexPiece = pieceObj.GetComponent<HexPiece>();
-        hexPiece.Initialize(pos);
+        hexPiece.Initialize(pos, hexBoard);
     }
 }
