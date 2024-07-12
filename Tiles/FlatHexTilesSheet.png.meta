@@ -1,0 +1,2327 @@
+fileFormatVersion: 2
+guid: 35897c6682347d24abfa564773aaa6f5
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 910
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b5c1e2a9587c3f48a9fd9d34d470baa
+      internalID: 2133202119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_1
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 910
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6d1ae997d857de348b7b2f7518d8116e
+      internalID: 2055377090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_2
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 910
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7602f2814aca33a40827251285a91084
+      internalID: 1040527023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_3
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 910
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e81e5b2bdaf81f47aa75361c1ef8798
+      internalID: 1595628132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_4
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 910
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7215eb18dad60434190d1cacf00d9b66
+      internalID: 1398242700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_5
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 910
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 917f1fb664fe3ef46950194397bff259
+      internalID: -1944654588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_6
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 910
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9b33aafed4548bd4982653d516e6b3d3
+      internalID: 2121773548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_7
+      rect:
+        serializedVersion: 2
+        x: 714
+        y: 910
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8be0328403c2f2f4a8bc66f672deec7d
+      internalID: 2080641789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_8
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 910
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25b93c3734ac10c4596135a5bd18c0ee
+      internalID: 795595419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_9
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 910
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43bba91c998b0aa4a8d9bfd2ee33dc15
+      internalID: 1168093849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 809
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e393b2383f0eb4428e056722a3f1a08
+      internalID: 1119628437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_11
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 809
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1f9fd0acd62208d4ca179607e33e58d9
+      internalID: 369504050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_12
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 809
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 66eabbdd8e088ca4aad54d5548b8d61b
+      internalID: 825215952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_13
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 809
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5e08fc23f77d424d8156430ff21c809
+      internalID: -1948613191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_14
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 809
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2eee044262a29514eacbe292649e4f25
+      internalID: -1682038180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_15
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 809
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c05bd6ad45c71942ae39de17966f9d3
+      internalID: -1812877416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_16
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 809
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a104e5b84bc80714b8586c2f72aa850a
+      internalID: -1623738298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_17
+      rect:
+        serializedVersion: 2
+        x: 714
+        y: 809
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80845e0ec12ee074a914c8f70cff0d5b
+      internalID: 1806445734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_18
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 809
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4967f58af033ccf4c9148b7eb6db7483
+      internalID: 1037547036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_19
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 809
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69427330d6fb84d4e9eaac4d5e99c68b
+      internalID: 4814800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 708
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9696fc086f0912849bae83c5f9daa3b2
+      internalID: 1227638137
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_21
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 708
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21239b29432429d42ac45414971a5abc
+      internalID: 563123693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_22
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 708
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f109330a8d5e3a947aa7ddeaa73cc54f
+      internalID: -1228042958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_23
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 708
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bbc493a1fc746434fb59dcd6761b4fdf
+      internalID: -1418696860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_24
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 708
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2c2c72991decd964f9185eee232711cb
+      internalID: 767575394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_25
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 708
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ec6e47ed923604f4db68b337ecb3f227
+      internalID: 1249038296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_26
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 708
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87caa2bf6a7750549b5267f0efce3f5d
+      internalID: -1882774803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_27
+      rect:
+        serializedVersion: 2
+        x: 714
+        y: 708
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40a181939db7b654bbb187fd9449444c
+      internalID: -193592637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_28
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 708
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f302900338d8de543a650726e46f8e3e
+      internalID: -1496170119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_29
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 708
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f0836950043bba4e9efc85b392d02d8
+      internalID: 773118783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_30
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 607
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e130c36329e64fc4c8eb1ee1a4351fea
+      internalID: -1877827166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_31
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 607
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a724b1de977e5f94693509271f9b2147
+      internalID: -2066881932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_32
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 607
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7860809ee8ca1cc488d6b610790a6266
+      internalID: 533646354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_33
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 607
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 830050d0859b0c34ba3602f51a639db2
+      internalID: -646516210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_34
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 607
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ec83c8236680774f8ced245a5e9efee
+      internalID: -844404498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_35
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 607
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24e0b3c14b83b3949a151240cc4906be
+      internalID: 1813428479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_36
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 607
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4554d3ac7d773dd428beb0ea2360f059
+      internalID: -1852082365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_37
+      rect:
+        serializedVersion: 2
+        x: 714
+        y: 607
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd2f7c999db907f4b855c8840a557da6
+      internalID: -2056895915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_38
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 607
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19d2751ee16206643bf75d8d6bbe4b49
+      internalID: 168269170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_39
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 607
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9f5d830d68c906468e5c3f4a9217ad8
+      internalID: 1783192341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_40
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 506
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db2283e41ea6c4c40af5bd7e3795ee49
+      internalID: 2052634027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_41
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 506
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 066c07bcf78a533409bfb5ba31b4f559
+      internalID: -1104977740
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_42
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 506
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 13fe075a70bf43b499b67017ca5e16b6
+      internalID: 897699843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_43
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 506
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 464107b3d6efb514d9cbeb63367dc750
+      internalID: -2135290437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_44
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 506
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80c3cf642ba419a46a2b0214b289420f
+      internalID: -1896082161
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_45
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 506
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f16bfb301a6f1e743bc950d618cc9207
+      internalID: 1542447716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_46
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 506
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33f8e88982408b346b785ce1613fb7b5
+      internalID: -232493865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_47
+      rect:
+        serializedVersion: 2
+        x: 714
+        y: 506
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 374c77ab3dce16247a10ebaa362ba3c3
+      internalID: 963006996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_48
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 506
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 579643add3bd9574ba7babff01d74a2c
+      internalID: 822273179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_49
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 506
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c32383160888704490eaf10b74c2153
+      internalID: -341223950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_50
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 405
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2a81200463114149ac5f3cf4892f1ff
+      internalID: -225255708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_51
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 405
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ab5d533275ce1e4f9951a9c3ba492b0
+      internalID: -1019641342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_52
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 405
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8caaba8d6e1627438cbee02ee5c6fee
+      internalID: -1054598706
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_53
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 405
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45720fd04cc7f6c409159ead88eeb12c
+      internalID: -1433641896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_54
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 405
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 33b631d1473ec0747ac8f6a71a67da0e
+      internalID: 291111169
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_55
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 405
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f0b78fce91847f45b5343962752c954
+      internalID: -1144339732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_56
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 405
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f6fb7dba98f78c4a832d845036e04fd
+      internalID: 1711932984
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_57
+      rect:
+        serializedVersion: 2
+        x: 714
+        y: 405
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 66152aba8d546ba408bf5559b841b307
+      internalID: -1607281299
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_58
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 405
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b327a392310e4314c8a665e99451a6e8
+      internalID: -367207559
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_59
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 405
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d57bca658dfa8e48acbbdb6fd2819b5
+      internalID: 1316655845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_60
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 304
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e37127ad9e27b741a384e876e0d2b5a
+      internalID: -1776782671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_61
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 304
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35a2cd8b0943a55479d5b19b9715f326
+      internalID: 1541773701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_62
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 304
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9c1685042bac73448b1b8433c94b642
+      internalID: 531726810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_63
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 304
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b122e42f960f81f41ae127dc9da50dfe
+      internalID: 1226892106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_64
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 304
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2f170a91d98da946bf9c0e80433688e
+      internalID: 2018678348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_65
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 304
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6c6aee7e9ea81154f8ea2970154a8c89
+      internalID: -1080380811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_66
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 304
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2199ae72776fa794d83146cfd20e159b
+      internalID: -1277103031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_67
+      rect:
+        serializedVersion: 2
+        x: 714
+        y: 304
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ee2937ec9211f249af0884ebad31d61
+      internalID: -873346294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_68
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 304
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c07141bc2de85384c946e89f6da9cdd0
+      internalID: 2045020596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_69
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 304
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a773b4e230ef14648b344d201ef8dab4
+      internalID: 1090183904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_70
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 203
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1c7159f28e1ab5419ce0e3b8dc2e097
+      internalID: 691163449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_71
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 203
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7797f81ea4c675544b7d7140cd92a9c9
+      internalID: -1954751239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_72
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 203
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd3edd8788bedfc46ad6efcda998b21b
+      internalID: 1645400703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_73
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 203
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6372ab1788db4ee44b65f20fd088d551
+      internalID: -168275057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_74
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 203
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c41f1b1d2199306478def90b482a7d64
+      internalID: 561659449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_75
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 203
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2467334c6b3bd5b43b775b4a23ababe9
+      internalID: 1418028977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_76
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 203
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9252d06ceace40a4f847a1eea982a513
+      internalID: -1101696086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_77
+      rect:
+        serializedVersion: 2
+        x: 714
+        y: 203
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dcbbd4dc4d922854fb5d9b42e769848e
+      internalID: 2100673168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_78
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 203
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 317f9cb4ff8ddc144a557477be79718c
+      internalID: 307754807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_79
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 203
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36329184384d6024eb00a5b34a623b28
+      internalID: -1905500506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_80
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 102
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad1e38f887e4f114a8f1088cd42bb2f2
+      internalID: 1664352133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_81
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 102
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 968a0c18174a07545828e15ad96bc3cd
+      internalID: -1302907776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_82
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 102
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16026f973f8852f408fbb831c44a7ab1
+      internalID: -1805121662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_83
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 102
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 897da24c2084f38479ba702f2e4232cf
+      internalID: -18503485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_84
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 102
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce07d7ba8c23503478411d8401b86887
+      internalID: -1979368873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_85
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 102
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00557482aa3c8fe41bb7af7f87b37045
+      internalID: 1254171663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_86
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 102
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 840caff329ac7a144b2d94cbb65c3c7e
+      internalID: 657469925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_87
+      rect:
+        serializedVersion: 2
+        x: 714
+        y: 102
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ad483bee49adf147b4068d56eea8270
+      internalID: -1601724083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_88
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 102
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3f9a209b3b33b44d8be6c2318d7d5c9
+      internalID: -1817011355
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_89
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 102
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b894a2c70f3fe8448f9ffd42d081b09
+      internalID: -933362154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_90
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4721c656fdd57048b5b7a49d47af877
+      internalID: -323142879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_91
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 1
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6cc3d0a7e15a64c4cb92865b73e52451
+      internalID: 1973702731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_92
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 1
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2666eaaa4161da7498d61af4259429a9
+      internalID: -2059649343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_93
+      rect:
+        serializedVersion: 2
+        x: 306
+        y: 1
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c34b1bbe301870e40bc35bdd5a5e305e
+      internalID: 94225010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_94
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 1
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b87efffb0a100f43982b3513a3c56f8
+      internalID: 906795557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_95
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 1
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 850e19773dd32514d8a535f3d8011824
+      internalID: -1922569289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_96
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 1
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c7b8ace7b0c29c409e0b71054acaa20
+      internalID: -1145460766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_97
+      rect:
+        serializedVersion: 2
+        x: 714
+        y: 1
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4bab4793c4bc91b4cb1183c77d670466
+      internalID: -166843725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_98
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 1
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59f1b1857ccb762478f6096ea26a0037
+      internalID: 108752431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlatHexTilesSheet_99
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 1
+        width: 101
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e68cb48aad49dcb41a34f3b684583790
+      internalID: -873102191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      FlatHexTilesSheet_0: 2133202119
+      FlatHexTilesSheet_1: 2055377090
+      FlatHexTilesSheet_10: 1119628437
+      FlatHexTilesSheet_11: 369504050
+      FlatHexTilesSheet_12: 825215952
+      FlatHexTilesSheet_13: -1948613191
+      FlatHexTilesSheet_14: -1682038180
+      FlatHexTilesSheet_15: -1812877416
+      FlatHexTilesSheet_16: -1623738298
+      FlatHexTilesSheet_17: 1806445734
+      FlatHexTilesSheet_18: 1037547036
+      FlatHexTilesSheet_19: 4814800
+      FlatHexTilesSheet_2: 1040527023
+      FlatHexTilesSheet_20: 1227638137
+      FlatHexTilesSheet_21: 563123693
+      FlatHexTilesSheet_22: -1228042958
+      FlatHexTilesSheet_23: -1418696860
+      FlatHexTilesSheet_24: 767575394
+      FlatHexTilesSheet_25: 1249038296
+      FlatHexTilesSheet_26: -1882774803
+      FlatHexTilesSheet_27: -193592637
+      FlatHexTilesSheet_28: -1496170119
+      FlatHexTilesSheet_29: 773118783
+      FlatHexTilesSheet_3: 1595628132
+      FlatHexTilesSheet_30: -1877827166
+      FlatHexTilesSheet_31: -2066881932
+      FlatHexTilesSheet_32: 533646354
+      FlatHexTilesSheet_33: -646516210
+      FlatHexTilesSheet_34: -844404498
+      FlatHexTilesSheet_35: 1813428479
+      FlatHexTilesSheet_36: -1852082365
+      FlatHexTilesSheet_37: -2056895915
+      FlatHexTilesSheet_38: 168269170
+      FlatHexTilesSheet_39: 1783192341
+      FlatHexTilesSheet_4: 1398242700
+      FlatHexTilesSheet_40: 2052634027
+      FlatHexTilesSheet_41: -1104977740
+      FlatHexTilesSheet_42: 897699843
+      FlatHexTilesSheet_43: -2135290437
+      FlatHexTilesSheet_44: -1896082161
+      FlatHexTilesSheet_45: 1542447716
+      FlatHexTilesSheet_46: -232493865
+      FlatHexTilesSheet_47: 963006996
+      FlatHexTilesSheet_48: 822273179
+      FlatHexTilesSheet_49: -341223950
+      FlatHexTilesSheet_5: -1944654588
+      FlatHexTilesSheet_50: -225255708
+      FlatHexTilesSheet_51: -1019641342
+      FlatHexTilesSheet_52: -1054598706
+      FlatHexTilesSheet_53: -1433641896
+      FlatHexTilesSheet_54: 291111169
+      FlatHexTilesSheet_55: -1144339732
+      FlatHexTilesSheet_56: 1711932984
+      FlatHexTilesSheet_57: -1607281299
+      FlatHexTilesSheet_58: -367207559
+      FlatHexTilesSheet_59: 1316655845
+      FlatHexTilesSheet_6: 2121773548
+      FlatHexTilesSheet_60: -1776782671
+      FlatHexTilesSheet_61: 1541773701
+      FlatHexTilesSheet_62: 531726810
+      FlatHexTilesSheet_63: 1226892106
+      FlatHexTilesSheet_64: 2018678348
+      FlatHexTilesSheet_65: -1080380811
+      FlatHexTilesSheet_66: -1277103031
+      FlatHexTilesSheet_67: -873346294
+      FlatHexTilesSheet_68: 2045020596
+      FlatHexTilesSheet_69: 1090183904
+      FlatHexTilesSheet_7: 2080641789
+      FlatHexTilesSheet_70: 691163449
+      FlatHexTilesSheet_71: -1954751239
+      FlatHexTilesSheet_72: 1645400703
+      FlatHexTilesSheet_73: -168275057
+      FlatHexTilesSheet_74: 561659449
+      FlatHexTilesSheet_75: 1418028977
+      FlatHexTilesSheet_76: -1101696086
+      FlatHexTilesSheet_77: 2100673168
+      FlatHexTilesSheet_78: 307754807
+      FlatHexTilesSheet_79: -1905500506
+      FlatHexTilesSheet_8: 795595419
+      FlatHexTilesSheet_80: 1664352133
+      FlatHexTilesSheet_81: -1302907776
+      FlatHexTilesSheet_82: -1805121662
+      FlatHexTilesSheet_83: -18503485
+      FlatHexTilesSheet_84: -1979368873
+      FlatHexTilesSheet_85: 1254171663
+      FlatHexTilesSheet_86: 657469925
+      FlatHexTilesSheet_87: -1601724083
+      FlatHexTilesSheet_88: -1817011355
+      FlatHexTilesSheet_89: -933362154
+      FlatHexTilesSheet_9: 1168093849
+      FlatHexTilesSheet_90: -323142879
+      FlatHexTilesSheet_91: 1973702731
+      FlatHexTilesSheet_92: -2059649343
+      FlatHexTilesSheet_93: 94225010
+      FlatHexTilesSheet_94: 906795557
+      FlatHexTilesSheet_95: -1922569289
+      FlatHexTilesSheet_96: -1145460766
+      FlatHexTilesSheet_97: -166843725
+      FlatHexTilesSheet_98: 108752431
+      FlatHexTilesSheet_99: -873102191
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

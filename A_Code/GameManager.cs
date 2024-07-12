@@ -1,0 +1,19 @@
+using UnityEngine;
+
+public class GameManager : MonoBehaviour
+{
+    public GameObject hexPiecePrefab;
+    private static HexBoard hexBoard;
+
+    void Start() {
+        hexBoard = FindObjectOfType<HexBoard>();
+        PlaceInitialPiece(new Vector3Int(0, 0, 0));
+    }
+
+    void PlaceInitialPiece(Vector3Int pos)
+    {
+        GameObject pieceObj = Instantiate(hexPiecePrefab, hexBoard.tilemap.CellToWorld(pos), Quaternion.identity);
+        HexPiece hexPiece = pieceObj.GetComponent<HexPiece>();
+        hexPiece.Initialize(pos);
+    }
+}

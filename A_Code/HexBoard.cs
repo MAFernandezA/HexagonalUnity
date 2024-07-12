@@ -1,0 +1,50 @@
+using UnityEngine;
+using UnityEngine.Tilemaps;
+using System.Collections.Generic;
+
+public class HexBoard : MonoBehaviour
+{
+    public Tilemap tilemap;
+    public GameObject hexTilePrefab; // Prefab con el script HexTile
+    private Dictionary<Vector3Int, HexTile> hexTiles = new Dictionary<Vector3Int, HexTile>();
+
+    void Start() {
+        InitializeBoard();
+    }
+
+    void InitializeBoard() {
+        foreach (Vector3Int pos in tilemap.cellBounds.allPositionsWithin)
+        {
+            if (!tilemap.HasTile(pos))
+                continue;
+
+            GameObject hexTileObj = Instantiate(hexTilePrefab, tilemap.CellToWorld(pos), Quaternion.identity);
+            HexTile hexTile = hexTileObj.GetComponent<HexTile>();
+            hexTile.Initialize(pos);
+
+            hexTiles.Add(pos, hexTile);
+        }
+    }
+
+    public HexTile GetHexTile(Vector3Int pos)
+    {
+        if (hexTiles.ContainsKey(pos))
+            return hexTiles[pos];
+        return null;
+    }
+
+    public bool IsTileAvailable(Vector3Int pos)
+    {
+        HexTile hexTile = GetHexTile(pos);
+        return hexTile != null && !hexTile.isOccupied;
+    }
+
+    public void SetOccupied(Vector3Int pos, bool occupied)
+    {
+        HexTile hexTile = GetHexTile(pos);
+        if (hexTile != null)
+        {
+            hexTile.SetOccupied(occupied);
+        }
+    }
+}
