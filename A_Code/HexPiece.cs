@@ -4,9 +4,12 @@ public class HexPiece : MonoBehaviour {
     private HexBoard hexBoard;
     private Vector3Int currentPosition;
     public bool isSelected;
+    private Renderer renderer;
 
     void Start() {
         hexBoard = FindObjectOfType<HexBoard>();
+        renderer = GetComponent<Renderer>();
+        UpdateSelectionVisual();
     }
 
     void Update() {
@@ -25,6 +28,13 @@ public class HexPiece : MonoBehaviour {
 
     void OnMouseDown() {
         isSelected = !isSelected;
+        UpdateSelectionVisual();
+    }
+
+    void UpdateSelectionVisual() {
+        if (renderer != null) {
+            renderer.material.color = isSelected ? Color.gray : Color.white;
+        }
     }
 
     public void Initialize(Vector3Int startPos, HexBoard board) {
