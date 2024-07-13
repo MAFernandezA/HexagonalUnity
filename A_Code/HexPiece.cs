@@ -5,6 +5,7 @@ public class HexPiece : MonoBehaviour {
     private Vector3Int currentPosition;
     public bool isSelected;
     private Renderer renderer;
+    public int currentTileNumber;
 
     void Start() {
         hexBoard = FindObjectOfType<HexBoard>();
@@ -13,6 +14,7 @@ public class HexPiece : MonoBehaviour {
     }
 
     void Update() {
+        currentTileNumber = GetCurrentTileNumber;
         if (isSelected) {
             if (Input.GetMouseButtonDown(1)) {
                 Vector3 mouseWorldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
@@ -52,6 +54,13 @@ public class HexPiece : MonoBehaviour {
         currentPosition = startPos;
         transform.position = hexBoard.tilemap.CellToWorld(startPos);
         hexBoard.SetOccupied(currentPosition, true);
+        
+        HexTile tile = hexBoard.GetHexTile(startPos);
+        if (tile != null) {
+            Debug.Log($"Initialized on Tile: {tile.tileNumber}");
+        } else {
+            Debug.Log($"No HexTile found at position {startPos}");
+        }
     }
 
     public void MoveTo(Vector3Int newPos) {
@@ -59,5 +68,13 @@ public class HexPiece : MonoBehaviour {
         currentPosition = newPos;
         transform.position = hexBoard.tilemap.CellToWorld(newPos);
         hexBoard.SetOccupied(currentPosition, true);
+        Debug.Log($"Moved to Tile: {hexBoard.GetHexTile(newPos).tileNumber}");
+    }
+    
+    public int GetCurrentTileNumber {
+        get {
+            HexTile currentTile = hexBoard.GetHexTile(currentPosition);
+            return currentTile != null ? currentTile.tileNumber : -1; // -1 si no hay casilla actual
+        }
     }
 }

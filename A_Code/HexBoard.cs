@@ -28,10 +28,12 @@ public class HexBoard : MonoBehaviour {
     }
 
     public HexTile GetHexTile(Vector3Int pos) {
-        if (hexTiles.ContainsKey(pos))
-            return hexTiles[pos];
+        Vector3Int adjustedPos = new Vector3Int(pos.x, pos.y, 0);
+        if (hexTiles.ContainsKey(adjustedPos))
+            return hexTiles[adjustedPos];
         return null;
     }
+
 
     public bool IsTileAvailable(Vector3Int pos) {
         HexTile hexTile = GetHexTile(pos);
