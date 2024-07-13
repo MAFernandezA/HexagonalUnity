@@ -7,7 +7,7 @@ public class GameManager : MonoBehaviour
 
     void Start() {
         hexBoard = FindObjectOfType<HexBoard>();
-        PlaceInitialPiece(new Vector3Int(-2, -3, 0));
+        PlaceInitialPiece(new Vector3Int(-2, -3, -1));
     }
 
     void PlaceInitialPiece(Vector3Int pos)

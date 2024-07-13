@@ -38,6 +38,7 @@ public class HexPiece : MonoBehaviour {
     }
 
     public void Initialize(Vector3Int startPos, HexBoard board) {
+        
         hexBoard = board;
         currentPosition = startPos;
         transform.position = hexBoard.tilemap.CellToWorld(startPos);
