@@ -273,7 +273,7 @@ GameObject:
   - component: {fileID: 344597657}
   - component: {fileID: 344597658}
   m_Layer: 0
-  m_Name: Highlight Tilemap
+  m_Name: HighlightTilemap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
