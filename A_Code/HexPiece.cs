@@ -16,13 +16,13 @@ public class HexPiece : MonoBehaviour {
         if (isSelected) {
             if (Input.GetMouseButtonDown(1)) {
                 Vector3 mouseWorldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-                mouseWorldPos.z = 0; // Asegúrate de que la coordenada Z esté a 0 para el cálculo 2D
+                mouseWorldPos.z = 0;
                 RaycastHit2D hit = Physics2D.Raycast(mouseWorldPos, Vector2.zero);
 
                 if (hit.collider != null) {
                     HexTile clickedTile = hit.collider.GetComponent<HexTile>();
                     if (clickedTile != null) {
-                        Debug.Log($"Tile clicked: {clickedTile.tilenumber}");
+                        Debug.Log($"Tile clicked: {clickedTile.tileNumber}");
 
                         if (hexBoard.IsTileAvailable(clickedTile.position)) {
                             MoveTo(clickedTile.position);
