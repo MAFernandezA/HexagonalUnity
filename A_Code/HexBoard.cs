@@ -33,6 +33,21 @@ public class HexBoard : MonoBehaviour {
             return hexTiles[adjustedPos];
         return null;
     }
+    
+    public HexTile GetHexTile(int tileNumber) {
+        foreach (var tile in hexTiles.Values) {
+            if (tile.tileNumber == tileNumber) {
+                return tile;
+            }
+        }
+        return null;
+    }
+    
+    public Vector3Int GetTilePosition(int tileNumber) {
+        HexTile tile = GetHexTile(tileNumber);
+        return tile != null ? tile.position : Vector3Int.zero;
+    }
+
 
 
     public bool IsTileAvailable(Vector3Int pos) {

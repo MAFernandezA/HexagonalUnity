@@ -100,6 +100,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   isSelected: 0
   currentTileNumber: 0
+  highlightTilemapName: PieceHiglight
+  highlightTile: {fileID: 11400000, guid: 50b8fbd67b0340d4eae7f643dadacc46, type: 2}
 --- !u!60 &1056299496286495300
 PolygonCollider2D:
   m_ObjectHideFlags: 0
