@@ -104,7 +104,12 @@ public class HexPiece : MonoBehaviour {
     public void MoveTo(Vector3Int newPos) {
         hexBoard.SetOccupied(currentPosition, false);
         currentPosition = newPos;
-        transform.position = hexBoard.tilemap.CellToWorld(newPos);
+    
+        // Convertir la posición de celda a la posición del mundo
+        Vector3 worldPos = hexBoard.tilemap.CellToWorld(newPos);
+        worldPos.z = -1;
+        transform.position = worldPos;
+
         hexBoard.SetOccupied(currentPosition, true);
         Debug.Log($"Moved to Tile: {hexBoard.GetHexTile(newPos).tileNumber}");
     }
