@@ -14,7 +14,7 @@ public class GameManager : MonoBehaviour {
     void Start() {
         hexBoard = FindObjectOfType<HexBoard>();
         List<int> initialTileNumbers = new List<int> {
-            8, 5, 3,
+            8, 3, 5,
         };
         PlaceInitialPieces(initialTileNumbers);
     }

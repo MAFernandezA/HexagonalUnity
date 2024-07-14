@@ -51,17 +51,6 @@ public class HexPiece : MonoBehaviour {
     };
 
     void Start() {
-        // Buscar el Tilemap por nombre en la escena
-        GameObject tilemapObject = GameObject.Find(highlightTilemapName);
-        if (tilemapObject != null) {
-            availableTilemap = tilemapObject.GetComponent<Tilemap>();
-            if (availableTilemap == null) {
-                Debug.LogError("El GameObject encontrado no tiene un componente Tilemap.");
-            }
-        } else {
-            Debug.LogError("No se encontró un GameObject con el nombre especificado.");
-        }
-        
         hexBoard = FindObjectOfType<HexBoard>();
         renderer = GetComponent<Renderer>();
         UpdateSelectionVisual();
@@ -108,6 +97,7 @@ public class HexPiece : MonoBehaviour {
 
     public void Deselect() {
         isSelected = false;
+        ClearHighlights();
         UpdateSelectionVisual();
     }
 
@@ -123,6 +113,16 @@ public class HexPiece : MonoBehaviour {
         transform.position = hexBoard.tilemap.CellToWorld(startPos);
         hexBoard.SetOccupied(currentPosition, true);
         
+        GameObject tilemapObject = GameObject.Find(highlightTilemapName);
+        if (tilemapObject != null) {
+            availableTilemap = tilemapObject.GetComponent<Tilemap>();
+            if (availableTilemap == null) {
+                Debug.LogError("El GameObject encontrado no tiene un componente Tilemap.");
+            }
+        } else {
+            Debug.LogError("No se encontró un GameObject con el nombre especificado.");
+        }
+
         HexTile tile = hexBoard.GetHexTile(startPos);
         if (tile != null) {
             Debug.Log($"Initialized on Tile: {tile.tileNumber}");
@@ -170,8 +170,9 @@ public class HexPiece : MonoBehaviour {
         }
     }
 
-
     public void ClearHighlights() {
-        availableTilemap.ClearAllTiles();
+        if (availableTilemap != null) {
+            availableTilemap.ClearAllTiles();
+        }
     }
 }
