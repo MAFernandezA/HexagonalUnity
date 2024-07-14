@@ -97,8 +97,17 @@ public class HexPiece : MonoBehaviour {
     }
 
     void OnMouseDown() {
-        isSelected = !isSelected;
-        Debug.Log($"Piece selected: {isSelected}");
+        if (!isSelected) {
+            GameManager.Instance.DeselectAllPieces();
+            isSelected = true;
+        } else {
+            isSelected = false;
+        }
+        UpdateSelectionVisual();
+    }
+
+    public void Deselect() {
+        isSelected = false;
         UpdateSelectionVisual();
     }
 
