@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 public class GameManager : MonoBehaviour {
     public GameObject hexPiecePrefab;
@@ -6,13 +7,26 @@ public class GameManager : MonoBehaviour {
 
     void Start() {
         hexBoard = FindObjectOfType<HexBoard>();
-        PlaceInitialPiece(new Vector3Int(-2, -3, -1));
+        List<int> initialTileNumbers = new List<int> {
+            8, 5, 3,
+        };
+        PlaceInitialPieces(initialTileNumbers);
     }
 
-    void PlaceInitialPiece(Vector3Int pos) {
-        GameObject pieceObj = Instantiate(hexPiecePrefab, 
-            hexBoard.tilemap.CellToWorld(pos), Quaternion.identity);
-        HexPiece hexPiece = pieceObj.GetComponent<HexPiece>();
-        hexPiece.Initialize(pos, hexBoard);
+    void PlaceInitialPieces(List<int> tileNumbers) {
+        foreach (int tileNumber in tileNumbers) {
+            Vector3Int pos = hexBoard.GetTilePosition(tileNumber);
+            if (pos != Vector3Int.zero) {
+                // Ajustar la coordenada Z a -1
+                Vector3 worldPos = hexBoard.tilemap.CellToWorld(pos);
+                worldPos.z = -1;
+
+                GameObject pieceObj = Instantiate(hexPiecePrefab, worldPos, Quaternion.identity);
+                HexPiece hexPiece = pieceObj.GetComponent<HexPiece>();
+                hexPiece.Initialize(pos, hexBoard);
+            } else {
+                Debug.LogWarning($"Tile number {tileNumber} does not exist on the board.");
+            }
+        }
     }
 }

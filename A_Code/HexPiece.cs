@@ -138,7 +138,7 @@ public class HexPiece : MonoBehaviour {
     public int GetCurrentTileNumber {
         get {
             HexTile currentTile = hexBoard.GetHexTile(currentPosition);
-            return currentTile != null ? currentTile.tileNumber : -1; // -1 si no hay casilla actual
+            return currentTile != null ? currentTile.tileNumber : -1;
         }
     }
 
@@ -151,21 +151,11 @@ public class HexPiece : MonoBehaviour {
     
     public void HighlightTiles() {
         ClearHighlights();
-
-        // Obtén el número de la casilla actual
         int currentTile = GetCurrentTileNumber;
-
-        // Verifica si hay movimientos disponibles para la casilla actual
         if (tileMovementRanges.ContainsKey(currentTile)) {
-            // Obtén la lista de números de las casillas disponibles para el movimiento
             List<int> availableTiles = tileMovementRanges[currentTile];
-
-            // Itera sobre cada número de casilla disponible
             foreach (int tileNumber in availableTiles) {
-                // Obtén la posición en la grilla correspondiente al número de la casilla
                 Vector3Int tilePosition = hexBoard.GetTilePosition(tileNumber);
-
-                // Establece la casilla de resaltado en la posición correspondiente
                 availableTilemap.SetTile(tilePosition, highlightTile);
             }
         }

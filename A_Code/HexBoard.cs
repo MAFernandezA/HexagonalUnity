@@ -48,8 +48,6 @@ public class HexBoard : MonoBehaviour {
         return tile != null ? tile.position : Vector3Int.zero;
     }
 
-
-
     public bool IsTileAvailable(Vector3Int pos) {
         HexTile hexTile = GetHexTile(pos);
         return hexTile != null && !hexTile.isOccupied;
