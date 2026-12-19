@@ -5,7 +5,12 @@ public class GameManager : MonoBehaviour {
     private static HexBoard hexBoard;
 
     void Start() {
-        hexBoard = FindObjectOfType<HexBoard>();
+        hexBoard = FindFirstObjectByType<HexBoard>();
+        if (hexBoard == null) {
+            Debug.LogError("No se encontró un HexBoard en la escena.");
+            return;
+        }
+
         PlaceInitialPiece(new Vector3Int(-2, -3, -1));
     }
 

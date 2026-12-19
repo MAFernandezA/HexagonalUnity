@@ -7,31 +7,35 @@ public class TileHighlight : MonoBehaviour {
     public Tile highlightTile;
 
     private Vector3Int previousMousePosition;
+    private bool hasPreviousCell;
+
+    void Awake() {
+        if (hexTilemap != null && hexTilemap != highlightTilemap)
+            return;
+
+        HexBoard board = FindFirstObjectByType<HexBoard>();
+        if (board != null)
+            hexTilemap = board.tilemap;
+    }
 
     void Update() {
-        // Obtén la posición del mouse en la pantalla
-        Vector3 mouseScreenPosition = Input.mousePosition;
-        // Establece la distancia Z correcta del plano de la cámara al plano del mundo
-        mouseScreenPosition.z = Camera.main.nearClipPlane;
+        if (hexTilemap == null || highlightTilemap == null)
+            return;
 
-        // Convierte la posición del mouse de la pantalla al mundo
-        Vector3 worldPoint = Camera.main.ScreenToWorldPoint(mouseScreenPosition);
-        
-        // Ajusta la posición Z al plano del tilemap
-        worldPoint.z = 0;
+        if (!BoardInput.TryGetMouseWorld(out Vector3 worldPoint))
+            return;
 
-        // Convierte la posición del mundo a coordenadas de celda del tilemap
         Vector3Int cellPosition = hexTilemap.WorldToCell(worldPoint);
+        if (hasPreviousCell && cellPosition == previousMousePosition)
+            return;
 
-        if (cellPosition != previousMousePosition) {
-            // Borra el resaltado anterior
+        if (hasPreviousCell)
             highlightTilemap.SetTile(previousMousePosition, null);
 
-            // Establece el nuevo resaltado
+        if (hexTilemap.HasTile(cellPosition))
             highlightTilemap.SetTile(cellPosition, highlightTile);
 
-            // Almacena la posición actual para el próximo frame
-            previousMousePosition = cellPosition;
-        }
+        previousMousePosition = cellPosition;
+        hasPreviousCell = true;
     }
 }

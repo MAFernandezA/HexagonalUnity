@@ -7,7 +7,17 @@ public class HexBoard : MonoBehaviour {
     public GameObject hexTilePrefab; // Prefab con el script HexTile
     private Dictionary<Vector3Int, HexTile> hexTiles = new Dictionary<Vector3Int, HexTile>();
 
-    void Start() {
+    void Awake() {
+        if (tilemap == null) {
+            Debug.LogError("HexBoard no tiene un Tilemap asignado.");
+            return;
+        }
+
+        if (hexTilePrefab == null) {
+            Debug.LogError("HexBoard no tiene asignado el prefab de casilla.");
+            return;
+        }
+
         InitializeBoard();
     }
 
@@ -46,6 +56,10 @@ public class HexBoard : MonoBehaviour {
     public Vector3Int GetTilePosition(int tileNumber) {
         HexTile tile = GetHexTile(tileNumber);
         return tile != null ? tile.position : Vector3Int.zero;
+    }
+
+    public IEnumerable<HexTile> Tiles {
+        get { return hexTiles.Values; }
     }
 
 

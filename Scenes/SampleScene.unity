@@ -151,9 +151,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c90512a4196fc1478d339ea42efe45f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  hexTilemap: {fileID: 344597657}
+  hexTilemap: {fileID: 1843051384}
   highlightTilemap: {fileID: 344597657}
-  highlightTile: {fileID: 11400000, guid: a1df1cc8ebea475468d885cb24090859, type: 2}
+  highlightTile: {fileID: 11400000, guid: 50b8fbd67b0340d4eae7f643dadacc46, type: 2}
 --- !u!4 &56651338
 Transform:
   m_ObjectHideFlags: 0
