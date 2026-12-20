@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: faeaaf236b5544ed8674d74bab542b11, type: 3}
+  m_Name: Fuego
+  m_EditorClassIdentifier: 
+  id: fuego
+  displayName: Fuego
+  aliases: []
+  description: Derivado físico de fuego.
+  family: {fileID: 11400000, guid: 0c576af841b1418ea427a3830e410977, type: 2}
+  countsAs: {fileID: 0}
+  parent: {fileID: 11400000, guid: 845c0565cd9d41e89d29fcea7cb0fd85, type: 2}
+  secondParent: {fileID: 0}
+  fillColor: {r: 1, g: 0.35, b: 0.12, a: 1}
+  borderColor: {r: 0.82, g: 0.22, b: 0.08, a: 1}
+  passive: 0
+  blockedBySilence: 0
+  appliesBleed: 0
+  appliesPoison: 0
