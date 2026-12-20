@@ -1,3 +1,4 @@
+using HexCombat;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -7,7 +8,7 @@ public class TileHighlight : MonoBehaviour {
     public Tile highlightTile;
 
     private Vector3Int previousMousePosition;
-    private bool hasPreviousCell;
+    private bool hasPreviousCell; 
 
     void Awake() {
         if (hexTilemap != null && hexTilemap != highlightTilemap)
@@ -19,6 +20,9 @@ public class TileHighlight : MonoBehaviour {
     }
 
     void Update() {
+        if (CombatSession.IsRunning)
+            return;
+
         if (hexTilemap == null || highlightTilemap == null)
             return;
 
@@ -32,8 +36,10 @@ public class TileHighlight : MonoBehaviour {
         if (hasPreviousCell)
             highlightTilemap.SetTile(previousMousePosition, null);
 
-        if (hexTilemap.HasTile(cellPosition))
+        if (hexTilemap.HasTile(cellPosition)) {
             highlightTilemap.SetTile(cellPosition, highlightTile);
+            BoardLook.PaintCell(highlightTilemap, cellPosition, BoardLook.MoveHighlight);
+        }
 
         previousMousePosition = cellPosition;
         hasPreviousCell = true;

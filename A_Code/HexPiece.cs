@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using UnityEngine.Tilemaps;
+using HexCombat;
 
 public class HexPiece : MonoBehaviour {
     private HexBoard hexBoard;
@@ -19,24 +20,22 @@ public class HexPiece : MonoBehaviour {
 
     void Start() {
         // Buscar el Tilemap por nombre en la escena
-        GameObject tilemapObject = GameObject.Find(highlightTilemapName);
-        if (tilemapObject != null) {
-            availableTilemap = tilemapObject.GetComponent<Tilemap>();
-            if (availableTilemap == null) {
-                Debug.LogError("El GameObject encontrado no tiene un componente Tilemap.");
-            }
-        } else {
+        availableTilemap = FindHighlightTilemap();
+        if (availableTilemap == null)
             Debug.LogError("No se encontró un GameObject con el nombre especificado.");
-        }
         
         if (hexBoard == null)
             hexBoard = FindFirstObjectByType<HexBoard>();
 
         spriteRenderer = GetComponent<SpriteRenderer>();
-        UpdateSelectionVisual();
+        if (!CombatSession.IsRunning)
+            UpdateSelectionVisual();
     }
 
     void Update() {
+        if (CombatSession.IsRunning)
+            return;
+
         if (hexBoard == null)
             return;
 
@@ -122,6 +121,66 @@ public class HexPiece : MonoBehaviour {
             : $"Moved to {newPos}, pero esa casilla no existe.");
     }
 
+    public Vector3Int Cell {
+        get { return currentPosition; }
+    }
+
+    public void SetColor(Color color) {
+        if (spriteRenderer == null)
+            spriteRenderer = GetComponent<SpriteRenderer>();
+        if (spriteRenderer != null)
+            spriteRenderer.color = color;
+    }
+
+    public void SetDefeated() {
+        // El registro visual se queda en la casilla, como una trampa, pero ya no la ocupa.
+        if (hexBoard != null)
+            hexBoard.SetOccupied(currentPosition, false);
+
+        SetColor(new Color(0.25f, 0.25f, 0.25f, 0.45f));
+        if (spriteRenderer == null)
+            spriteRenderer = GetComponent<SpriteRenderer>();
+        if (spriteRenderer != null)
+            spriteRenderer.sortingOrder = -1;
+
+        Collider2D collider = GetComponent<Collider2D>();
+        if (collider != null)
+            collider.enabled = false;
+    }
+
+    // Uso futuro: resurrección. Vuelve a activar la ficha sin asignar todavía una habilidad.
+    public void RestoreFromDefeat() {
+        if (hexBoard != null)
+            hexBoard.SetOccupied(currentPosition, true);
+        if (spriteRenderer == null)
+            spriteRenderer = GetComponent<SpriteRenderer>();
+        if (spriteRenderer != null)
+            spriteRenderer.sortingOrder = 0;
+
+        Collider2D collider = GetComponent<Collider2D>();
+        if (collider != null)
+            collider.enabled = true;
+    }
+
+    public void ShowHighlights(IEnumerable<Vector3Int> cells) {
+        if (availableTilemap == null)
+            availableTilemap = FindHighlightTilemap();
+
+        if (availableTilemap == null || highlightTile == null)
+            return;
+
+        ClearHighlights();
+        availableTilemap.gameObject.SetActive(true);
+        TilemapRenderer renderer = availableTilemap.GetComponent<TilemapRenderer>();
+        if (renderer != null)
+            renderer.enabled = true;
+        foreach (Vector3Int cell in cells) {
+            availableTilemap.SetTile(cell, highlightTile);
+            BoardLook.PaintCell(availableTilemap, cell, BoardLook.MoveHighlight);
+        }
+        availableTilemap.RefreshAllTiles();
+    }
+
     public int GetCurrentTileNumber {
         get {
             if (hexBoard == null)
@@ -142,16 +201,43 @@ public class HexPiece : MonoBehaviour {
             return;
 
         ClearHighlights();
+        availableTilemap.gameObject.SetActive(true);
+        TilemapRenderer renderer = availableTilemap.GetComponent<TilemapRenderer>();
+        if (renderer != null)
+            renderer.enabled = true;
 
         foreach (HexTile tile in hexBoard.Tiles) {
-            if (IsMoveValid(tile.position))
-                availableTilemap.SetTile(tile.position, highlightTile);
+            if (!IsMoveValid(tile.position))
+                continue;
+            availableTilemap.SetTile(tile.position, highlightTile);
+            BoardLook.PaintCell(availableTilemap, tile.position, BoardLook.MoveHighlight);
         }
+
+        availableTilemap.RefreshAllTiles();
     }
 
 
     public void ClearHighlights() {
-        if (availableTilemap != null)
-            availableTilemap.ClearAllTiles();
+        if (availableTilemap == null)
+            return;
+
+        availableTilemap.ClearAllTiles();
+        availableTilemap.RefreshAllTiles();
+        TilemapRenderer renderer = availableTilemap.GetComponent<TilemapRenderer>();
+        if (renderer != null)
+            renderer.enabled = false;
+    }
+
+    Tilemap FindHighlightTilemap() {
+        if (string.IsNullOrEmpty(highlightTilemapName))
+            return null;
+
+        Tilemap[] maps = FindObjectsByType<Tilemap>(FindObjectsInactive.Include);
+        for (int i = 0; i < maps.Length; i++) {
+            if (maps[i] != null && maps[i].name == highlightTilemapName)
+                return maps[i];
+        }
+
+        return null;
     }
 }
