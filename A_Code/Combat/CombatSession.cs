@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -38,10 +39,14 @@ namespace HexCombat {
         CombatHud hud;
         CombatPause pause;
         TrapMarkers trapMarkers;
+        TargetArrows targetArrows;
+        FloatingCombatText healthPopups;
+        Combatant actionTarget;
         GameObject piecePrefab;
         readonly List<Combatant> fighters = new List<Combatant>();
         readonly CombatLog log = new CombatLog();
         bool aiBusy;
+        bool resolving;
         int seenRound = 1;
         bool movePreview;
         Vector3Int previewTile = new Vector3Int(int.MinValue, 0, 0);
@@ -64,8 +69,10 @@ namespace HexCombat {
                 return;
             }
 
-            caster = new AbilityCaster(board, fighters, log, ApplyMove);
+            caster = new AbilityCaster(board, fighters, log, MoveAndTraps);
             caster.Multiplayer = MatchSetup.Multiplayer;
+            caster.ShowDice = ShowDice;
+            caster.OnHit = OnCombatHit;
             for (int i = 0; i < fighters.Count; i++) {
                 Combatant fighter = fighters[i];
                 fighter.ResolvePeriodic = status => caster.ApplyPeriodic(fighter, status);
@@ -78,6 +85,9 @@ namespace HexCombat {
             pause = gameObject.AddComponent<CombatPause>();
             pause.Build(this);
             trapMarkers = gameObject.AddComponent<TrapMarkers>();
+            targetArrows = gameObject.AddComponent<TargetArrows>();
+            healthPopups = gameObject.AddComponent<FloatingCombatText>();
+            healthPopups.Build();
             BuildMovePath();
             Turns.PieceTurnStarted += OnPieceTurnStarted;
             Turns.PieceTurnSkipped += OnPieceTurnSkipped;
@@ -91,6 +101,11 @@ namespace HexCombat {
         void OnDestroy() {
             if (Current == this)
                 Current = null;
+        }
+
+        public static void ShowHealthPopup(Combatant fighter, int applied) {
+            if (Current != null && Current.healthPopups != null)
+                Current.healthPopups.Show(fighter, applied);
         }
 
         public string RecentLog(int count) {
@@ -144,10 +159,9 @@ namespace HexCombat {
             }
 
             if (ability.target == "self" || ability.target == "none") {
-                caster.TryCast(owner, ability, owner, owner.Cell, ownTurn);
                 Armed = null;
                 ArmedOwner = null;
-                AfterAction(owner);
+                StartCoroutine(CastThenAfter(owner, ability, owner, owner.Cell, ownTurn));
                 return;
             }
 
@@ -211,6 +225,11 @@ namespace HexCombat {
             }
 
             if (Turns.Active == null) {
+                CancelMovePreview();
+                return;
+            }
+
+            if (resolving) {
                 CancelMovePreview();
                 return;
             }
@@ -302,9 +321,14 @@ namespace HexCombat {
             if (Turns.Active != actor || Winner != null || !actor.IsAlive)
                 yield break;
 
+            resolving = true;
             Combatant foe = NearestEnemy(actor);
-            if (foe != null && TryEnemyCast(actor, foe))
-                foe = NearestEnemy(actor);
+            if (foe != null) {
+                bool cast = false;
+                yield return TryEnemyCast(actor, foe, value => cast = value);
+                if (cast)
+                    foe = NearestEnemy(actor);
+            }
 
             if (foe != null && foe.IsAlive) {
                 List<MoveChoice> moves = MoveValidator.Reachable(Board, fighters, actor);
@@ -323,12 +347,15 @@ namespace HexCombat {
                 }
 
                 if (found)
-                    ApplyMove(actor, best);
+                    yield return MoveAndTraps(actor, best);
             }
 
-            if (Winner == null && Turns.Active == actor && foe != null && foe.IsAlive)
-                TryEnemyCast(actor, foe);
+            if (Winner == null && Turns.Active == actor && foe != null && foe.IsAlive) {
+                bool cast = false;
+                yield return TryEnemyCast(actor, foe, value => cast = value);
+            }
 
+            resolving = false;
             CheckWinner();
             if (Winner == null && Turns.Active == actor)
                 Turns.EndPieceTurn();
@@ -343,21 +370,15 @@ namespace HexCombat {
             Combatant clicked = CombatantUnderCursor();
             Vector3Int tile = TileUnderCursor();
             bool ownTurn = Turns.Active == ArmedOwner;
-            bool cast = false;
             bool trap = Armed.placesTrap || Armed.HasStatus("trap") || Armed.target == "tile";
-            if (trap)
-                cast = caster.TryCast(ArmedOwner, Armed, null, tile, ownTurn);
-            else if (clicked != null)
-                cast = caster.TryCast(ArmedOwner, Armed, clicked, clicked.Cell, ownTurn);
-            else
-                log.Add("Ese clic no tiene un objetivo.");
-
-            if (cast) {
-                Combatant owner = ArmedOwner;
-                Armed = null;
-                ArmedOwner = null;
-                AfterAction(owner);
+            Combatant owner = ArmedOwner;
+            AbilityDefinition ability = Armed;
+            if (trap) {
+                StartCoroutine(CastThenAfter(owner, ability, null, tile, ownTurn));
+            } else if (clicked != null) {
+                StartCoroutine(CastThenAfter(owner, ability, clicked, clicked.Cell, ownTurn));
             } else {
+                log.Add("Ese clic no tiene un objetivo.");
                 Refresh();
             }
         }
@@ -388,8 +409,7 @@ namespace HexCombat {
             if (!MoveValidator.TryChoice(Board, fighters, actor, tile, out MoveChoice choice))
                 return;
 
-            ApplyMove(actor, choice);
-            AfterAction(actor);
+            StartCoroutine(MoveThenAfter(actor, choice));
         }
 
         void CancelMovePreview() {
@@ -462,13 +482,89 @@ namespace HexCombat {
         void ApplyMove(Combatant actor, MoveChoice choice) {
             actor.Piece.MoveTo(choice.Cell);
             actor.Movement.Apply(choice.PointsAfter, choice.AbilityLocked);
-            log.Add(actor.DisplayName + " se mueve. PM " + actor.Movement.Current + ".");
+            log.Add(actor.DisplayName + " se mueve. PM " + actor.Movement.MovePoints + " · PA " + actor.Movement.ActionPoints + ".");
             if (choice.AbilityLocked && actor.Movement.Current > 0)
                 log.Add("Entró en un Área de Control: le queda " + actor.Movement.Current + " punto, solo para una habilidad.");
             else if (choice.AbilityLocked)
                 log.Add("Entró en un Área de Control.");
-            caster.TriggerTraps(actor);
+        }
+
+        IEnumerator MoveAndTraps(Combatant actor, MoveChoice choice) {
+            ApplyMove(actor, choice);
+            yield return caster.TriggerTraps(actor);
             CheckWinner();
+            Refresh();
+        }
+
+        IEnumerator MoveThenAfter(Combatant actor, MoveChoice choice) {
+            resolving = true;
+            yield return MoveAndTraps(actor, choice);
+            resolving = false;
+            AfterAction(actor);
+        }
+
+        IEnumerator CastThenAfter(Combatant actor, AbilityDefinition ability, Combatant target, Vector3Int tile, bool ownTurn) {
+            resolving = true;
+            ShowActionArrow(actor, ability, target);
+            bool cast = false;
+            yield return caster.TryCast(actor, ability, target, tile, ownTurn, value => cast = value);
+            ClearActionArrow();
+            resolving = false;
+            if (cast) {
+                Armed = null;
+                ArmedOwner = null;
+                AfterAction(actor);
+            } else {
+                Refresh();
+            }
+        }
+
+        void ShowActionArrow(Combatant actor, AbilityDefinition ability, Combatant target) {
+            ClearActionArrow();
+            if (actor == null || ability == null || target == null || target == actor)
+                return;
+            if (ability.target != "enemy" && ability.target != "ally")
+                return;
+            if (caster.TargetBlock(actor, ability, target) != null)
+                return;
+
+            actionTarget = target;
+            if (targetArrows != null)
+                targetArrows.ShowPrimary(actor, target, HexStep());
+        }
+
+        void ClearActionArrow() {
+            actionTarget = null;
+            if (targetArrows != null)
+                targetArrows.Clear();
+        }
+
+        void OnCombatHit(Combatant source, Combatant victim) {
+            if (actionTarget == null || victim == null || victim == actionTarget || source == null)
+                return;
+            if (targetArrows != null)
+                targetArrows.ShowConsequence(source, victim, HexStep());
+        }
+
+        float HexStep() {
+            if (Board == null || Board.tilemap == null)
+                return 1f;
+
+            foreach (HexTile tile in Board.Tiles) {
+                foreach (Vector3Int neighbor in Board.Neighbors(tile.position)) {
+                    float step = Vector3.Distance(Board.tilemap.CellToWorld(tile.position), Board.tilemap.CellToWorld(neighbor));
+                    if (step > 0f)
+                        return step;
+                }
+            }
+
+            return 1f;
+        }
+
+        IEnumerator ShowDice(IList<DiceReveal> reveals) {
+            if (hud == null)
+                yield break;
+            yield return hud.PlayDice(reveals, LocalTeam);
             Refresh();
         }
 
@@ -912,7 +1008,7 @@ namespace HexCombat {
             return true;
         }
 
-        bool TryEnemyCast(Combatant actor, Combatant foe) {
+        IEnumerator TryEnemyCast(Combatant actor, Combatant foe, Action<bool> completed) {
             for (int i = 0; i < actor.Known.Count; i++) {
                 AbilityDefinition ability = actor.Known[i];
                 if (ability.passive || ability.target != "enemy")
@@ -922,11 +1018,19 @@ namespace HexCombat {
                 int range = ability.name == "Carga" ? ability.range + 1 : ability.range;
                 if (!MoveValidator.InAbilityRange(Board, actor, foe.Cell, range))
                     continue;
-                if (caster.TryCast(actor, ability, foe, foe.Cell, true))
-                    return true;
+                bool cast = false;
+                ShowActionArrow(actor, ability, foe);
+                yield return caster.TryCast(actor, ability, foe, foe.Cell, true, value => cast = value);
+                ClearActionArrow();
+                if (cast) {
+                    if (completed != null)
+                        completed(true);
+                    yield break;
+                }
             }
 
-            return false;
+            if (completed != null)
+                completed(false);
         }
 
         Combatant NearestEnemy(Combatant actor) {

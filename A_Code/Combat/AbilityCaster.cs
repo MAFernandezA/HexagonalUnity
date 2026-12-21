@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -21,10 +22,15 @@ namespace HexCombat {
         readonly HexBoard board;
         readonly List<Combatant> roster;
         readonly CombatLog log;
-        readonly Action<Combatant, MoveChoice> move;
+        readonly Func<Combatant, MoveChoice, IEnumerator> move;
+        readonly List<DiceReveal> pendingDice = new List<DiceReveal>();
         bool hideRoll;
+        // El combate espera a que el panel muestre la tirada antes de aplicar el efecto.
+        public Func<IList<DiceReveal>, IEnumerator> ShowDice;
+        // Avisa cuando un golpe alcanza a una ficha, para la flecha de consecuencia.
+        public Action<Combatant, Combatant> OnHit;
 
-        public AbilityCaster(HexBoard board, List<Combatant> roster, CombatLog log, Action<Combatant, MoveChoice> move) {
+        public AbilityCaster(HexBoard board, List<Combatant> roster, CombatLog log, Func<Combatant, MoveChoice, IEnumerator> move) {
             this.board = board;
             this.roster = roster;
             this.log = log;
@@ -46,6 +52,12 @@ namespace HexCombat {
             target.ChangeHealth(-taken);
             log.Add(status.Name + " inflige " + taken + " a " + target.DisplayName + ".");
             return taken;
+        }
+
+        public string TargetBlock(Combatant actor, AbilityDefinition ability, Combatant target) {
+            if (actor == null || ability == null || target == null)
+                return "Ese clic no tiene un objetivo.";
+            return TargetReason(actor, ability, target);
         }
 
         public string UnavailableReason(Combatant actor, AbilityDefinition ability, bool ownTurn) {
@@ -80,15 +92,18 @@ namespace HexCombat {
             return null;
         }
 
-        public bool TryCast(Combatant actor, AbilityDefinition ability, Combatant target, Vector3Int tile, bool ownTurn) {
+        public IEnumerator TryCast(Combatant actor, AbilityDefinition ability, Combatant target, Vector3Int tile, bool ownTurn, Action<bool> completed) {
             string reason = UnavailableReason(actor, ability, ownTurn);
             if (reason != null) {
                 log.Add(reason);
-                return false;
+                Finish(completed, false);
+                yield break;
             }
 
-            if (ability.placesTrap || ability.HasStatus("trap"))
-                return PlaceTrap(actor, ability, tile, ownTurn);
+            if (ability.placesTrap || ability.HasStatus("trap")) {
+                yield return PlaceTrap(actor, ability, tile, ownTurn, completed);
+                yield break;
+            }
 
             if (ability.target == "self" || ability.target == "none")
                 target = actor;
@@ -96,44 +111,61 @@ namespace HexCombat {
             if (ability.target == "enemy" || ability.target == "ally") {
                 if (target == null) {
                     log.Add("Elige un objetivo para " + ability.name + ".");
-                    return false;
+                    Finish(completed, false);
+                    yield break;
                 }
 
                 string targetReason = TargetReason(actor, ability, target);
                 if (targetReason != null) {
                     log.Add(targetReason);
-                    return false;
+                    Finish(completed, false);
+                    yield break;
                 }
             }
 
             if (ability.name == "Carga")
-                StepCloser(actor, target);
+                yield return StepCloser(actor, target);
 
             int damagePower = 0;
             int healPower = 0;
             bool failed = false;
+            StrikeResult damageRoll = null;
+            StrikeResult healRoll = null;
+            StrikeResult plainRoll = null;
             if (ability.baseDamage > 0)
-                damagePower = Power(actor, ability, ability.baseDamage, out failed);
+                damagePower = Power(actor, ability, ability.baseDamage, out failed, out damageRoll);
             if (!failed && ability.baseHeal > 0)
-                healPower = Power(actor, ability, ability.baseHeal, out failed);
+                healPower = Power(actor, ability, ability.baseHeal, out failed, out healRoll);
             if (ability.baseDamage <= 0 && ability.baseHeal <= 0)
-                failed = LogAbilityRoll(actor, ability);
+                failed = RollAbility(actor, ability, out plainRoll);
+
+            yield return RevealPending();
+            if (damageRoll != null)
+                LogRoll(actor, DescribeRoll(ability.name, damageRoll));
+            if (healRoll != null)
+                LogRoll(actor, DescribeRoll(ability.name, healRoll));
+            if (plainRoll != null)
+                LogRoll(actor, DescribeRoll(ability.name, plainRoll));
 
             if (failed) {
                 log.Add(ability.name + " falla por un 1 natural.");
                 FinishCast(actor, ability, ownTurn);
-                return true;
+                Finish(completed, true);
+                yield break;
             }
 
             bool hostile = target != null && target != actor && target.Team != actor.Team;
-            bool resisted = hostile && TryResist(actor, target, ability);
-            if (resisted) {
+            var resisted = new ResistOutcome();
+            if (hostile)
+                yield return TryResist(actor, target, ability, resisted);
+            if (resisted.Resisted) {
                 FinishCast(actor, ability, ownTurn);
-                return true;
+                Finish(completed, true);
+                yield break;
             }
 
             if (ability.baseDamage > 0 && target != null && target != actor && ability.timing != "periodic")
-                Deal(actor, target, ability, damagePower);
+                yield return Deal(actor, target, ability, damagePower);
             else if (ability.timing == "periodic" && ability.baseDamage > 0 && target != null)
                 ApplyOverTime(target, actor, ability, damagePower, "dot");
 
@@ -144,7 +176,8 @@ namespace HexCombat {
             if (target != null && target != actor && !target.IsAlive) {
                 ApplySelfBuff(actor, ability);
                 FinishCast(actor, ability, ownTurn);
-                return true;
+                Finish(completed, true);
+                yield break;
             }
 
             if (ability.baseHeal > 0 && target != null && ability.timing != "periodic") {
@@ -164,10 +197,10 @@ namespace HexCombat {
             ApplySelfBuff(actor, ability);
             FinishCast(actor, ability, ownTurn);
             ApplyGrantedStates(actor, target, ability);
-            return true;
+            Finish(completed, true);
         }
 
-        public void TriggerTraps(Combatant mover) {
+        public IEnumerator TriggerTraps(Combatant mover) {
             for (int i = Traps.Count - 1; i >= 0; i--) {
                 PlacedTrap trap = Traps[i];
                 if (trap.Owner == null || !trap.Owner.IsAlive || trap.Owner.Team == mover.Team)
@@ -175,7 +208,7 @@ namespace HexCombat {
                 if (HexCoordinates.Distance(trap.Cell, mover.Cell) > trap.TriggerRange)
                     continue;
 
-                ResolveTrap(trap, mover);
+                yield return ResolveTrap(trap, mover);
                 Traps.RemoveAt(i);
             }
         }
@@ -209,34 +242,43 @@ namespace HexCombat {
             log.Add(target.DisplayName + " limpia " + removed.Count + " efectos negativos.");
         }
 
-        bool PlaceTrap(Combatant actor, AbilityDefinition ability, Vector3Int tile, bool ownTurn) {
+        IEnumerator PlaceTrap(Combatant actor, AbilityDefinition ability, Vector3Int tile, bool ownTurn, Action<bool> completed) {
             int range = TrapPlaceRange(actor, ability);
             bool hasTile = board.GetHexTile(tile) != null;
             int distance = HexCoordinates.Distance(actor.Cell, tile);
             if (!hasTile || distance > range) {
                 LogPlacement(actor, "La trampa tiene que caer en una casilla al alcance.");
-                return false;
+                Finish(completed, false);
+                yield break;
             }
 
             for (int i = 0; i < Traps.Count; i++) {
                 if (Traps[i].Cell == tile) {
                     LogPlacement(actor, "Esa casilla ya tiene una trampa.");
-                    return false;
+                    Finish(completed, false);
+                    yield break;
                 }
             }
 
             bool failed = false;
             hideRoll = Multiplayer;
-            int damage = ability.baseDamage > 0 ? Power(actor, ability, ability.baseDamage, out failed) : 0;
-            if (ability.baseDamage <= 0)
-                failed = LogAbilityRoll(actor, ability);
+            StrikeResult trapRoll = null;
+            int damage = 0;
+            if (ability.baseDamage > 0)
+                damage = Power(actor, ability, ability.baseDamage, out failed, out trapRoll);
+            else
+                failed = RollAbility(actor, ability, out trapRoll);
+            yield return RevealPending();
+            if (trapRoll != null)
+                LogRoll(actor, DescribeRoll(ability.name, trapRoll));
             hideRoll = false;
             if (failed) {
                 LogPlacement(actor, ability.name + " falla por un 1 natural.");
                 FinishCast(actor, ability, ownTurn);
                 if (Multiplayer)
                     LogSkippedTurn(actor);
-                return true;
+                Finish(completed, true);
+                yield break;
             }
 
             AttributeId attribute = CombatRules.ParseAttribute(ability.attribute);
@@ -262,10 +304,10 @@ namespace HexCombat {
             }
 
             FinishCast(actor, ability, ownTurn);
-            return true;
+            Finish(completed, true);
         }
 
-        void ResolveTrap(PlacedTrap trap, Combatant mover) {
+        IEnumerator ResolveTrap(PlacedTrap trap, Combatant mover) {
             AbilityDefinition ability = trap.Ability;
             var victims = new List<Combatant>();
             if (trap.Area) {
@@ -282,32 +324,38 @@ namespace HexCombat {
 
             for (int i = 0; i < victims.Count; i++) {
                 Combatant victim = victims[i];
-                if (ability != null && TryResist(trap.Owner, victim, ability, trap.DifficultyClass))
+                var resisted = new ResistOutcome();
+                if (ability != null)
+                    yield return TryResist(trap.Owner, victim, ability, trap.DifficultyClass, resisted);
+                if (resisted.Resisted)
                     continue;
 
                 int taken = Incoming(victim, trap.Damage, trap.Family, ability, trap.EffectType);
                 victim.ChangeHealth(-taken);
+                ReportHit(trap.Owner, victim);
                 log.Add("La trampa de " + trap.Owner.DisplayName + " inflige " + taken + " a " + victim.DisplayName + ".");
+                yield return ReturnDamage(trap.Owner, victim, taken, trap.Family, trap.EffectType, ability);
                 if (ability != null)
                     ApplyTags(trap.Owner, victim, ability);
             }
         }
 
-        bool TryResist(Combatant actor, Combatant target, AbilityDefinition ability) {
+        IEnumerator TryResist(Combatant actor, Combatant target, AbilityDefinition ability, ResistOutcome outcome) {
             AttributeId attribute = CombatRules.ParseAttribute(ability.attribute);
             SpellDifficultyParts difficulty = CombatMath.ReadSpellDifficultyParts(actor.Attributes, attribute, CombatRules.CompetenceDieSides);
-            return TryResist(actor, target, ability, difficulty.DifficultyClass);
+            yield return TryResist(actor, target, ability, difficulty.DifficultyClass, outcome);
         }
 
-        bool TryResist(Combatant actor, Combatant target, AbilityDefinition ability, int difficultyClass) {
+        IEnumerator TryResist(Combatant actor, Combatant target, AbilityDefinition ability, int difficultyClass, ResistOutcome outcome) {
+            outcome.Resisted = false;
             if (target == null || ability == null)
-                return false;
+                yield break;
             if (ability.baseDamage <= 0 && (ability.statuses == null || ability.statuses.Length == 0) && !ability.placesTrap)
-                return false;
+                yield break;
 
             AttributeId attribute = CombatRules.ParseAttribute(ability.attribute);
             if (!CombatMath.CanAttemptSave(target.Attributes, attribute))
-                return false;
+                yield break;
 
             bool inspired = target.HasInspiration;
             int blessing = target.HasBlessing ? CombatRules.BlessingSaveBonus : 0;
@@ -318,8 +366,10 @@ namespace HexCombat {
                 CombatRules.CompetenceDieSides,
                 blessing,
                 inspired);
+            RememberSave(target, ability, save);
+            yield return RevealPending();
             log.Add(DescribeSave(target, ability, save));
-            return save.Success;
+            outcome.Resisted = save.Success;
         }
 
         void FinishCast(Combatant actor, AbilityDefinition ability, bool ownTurn) {
@@ -342,9 +392,9 @@ namespace HexCombat {
                 log.Add(actor.DisplayName + " gasta Inspiración.");
         }
 
-        void StepCloser(Combatant actor, Combatant target) {
+        IEnumerator StepCloser(Combatant actor, Combatant target) {
             if (target == null || !actor.Movement.CanWalk())
-                return;
+                yield break;
 
             Vector3Int best = actor.Cell;
             int bestDistance = HexCoordinates.Distance(actor.Cell, target.Cell);
@@ -359,35 +409,98 @@ namespace HexCombat {
             }
 
             if (best == actor.Cell)
-                return;
+                yield break;
 
             bool locked = MoveValidator.IsInEnemyControl(board, roster, actor, best);
             int pointsAfter = actor.Movement.Current - 1;
             if (locked && pointsAfter >= 1)
                 pointsAfter = 1;
 
-            move(actor, new MoveChoice { Cell = best, PointsAfter = pointsAfter, AbilityLocked = locked });
+            if (move != null)
+                yield return move(actor, new MoveChoice { Cell = best, PointsAfter = pointsAfter, AbilityLocked = locked });
         }
 
-        void Deal(Combatant actor, Combatant target, AbilityDefinition ability, int amount) {
+        IEnumerator Deal(Combatant actor, Combatant target, AbilityDefinition ability, int amount) {
             int taken = Incoming(target, amount, ability.FamilyId, ability, ability.effectType);
             target.ChangeHealth(-taken);
+            ReportHit(actor, target);
             log.Add(actor.DisplayName + " usa " + ability.name + " (" + ability.effectType + "): " + taken + " a " + target.DisplayName + ".");
+            yield return ReturnDamage(actor, target, taken, ability.FamilyId, ability.effectType, ability);
             if (!target.IsAlive || !ability.HasStatus("push"))
-                return;
+                yield break;
 
             Vector3Int landing = PushCell(actor.Cell, target.Cell);
             if (landing == target.Cell) {
                 float bonus = ability.modifier > 0f ? ability.modifier : 0.5f;
                 int extra = Incoming(target, (int)Math.Round(taken * bonus), ability.FamilyId, ability, ability.effectType);
                 target.ChangeHealth(-extra);
+                ReportHit(actor, target);
                 log.Add("Sin espacio para empujar. Daño adicional: " + extra + ".");
-                return;
+                yield return ReturnDamage(actor, target, extra, ability.FamilyId, ability.effectType, ability);
+                yield break;
             }
 
             target.Piece.MoveTo(landing);
             log.Add(target.DisplayName + " retrocede una casilla.");
-            TriggerTraps(target);
+            yield return TriggerTraps(target);
+        }
+
+        void ReportHit(Combatant source, Combatant victim) {
+            if (OnHit != null)
+                OnHit(source, victim);
+        }
+
+        // Espinas, contragolpe y efectos parecidos devuelven parte del daño a quien golpeó.
+        IEnumerator ReturnDamage(Combatant attacker, Combatant defender, int taken, string family, string effectType, AbilityDefinition ability) {
+            if (attacker == null || defender == null || attacker == defender || taken <= 0 || !attacker.IsAlive)
+                yield break;
+
+            int percent = ReflectPercent(defender);
+            if (percent <= 0)
+                yield break;
+
+            int back = Math.Max(1, (int)Math.Round(taken * (percent / 100f)));
+            int returned = Incoming(attacker, back, family, ability, effectType);
+            ReportHit(defender, attacker);
+            attacker.ChangeHealth(-returned);
+            log.Add(defender.DisplayName + " devuelve " + returned + " a " + attacker.DisplayName + ".");
+            yield break;
+        }
+
+        int ReflectPercent(Combatant defender) {
+            if (defender == null)
+                return 0;
+
+            StatusInstance reflect = defender.Statuses.FindRule(status => status.reflectDamagePercent > 0);
+            if (reflect != null) {
+                if (reflect.Magnitude > 0)
+                    return reflect.Magnitude;
+                if (reflect.Definition != null)
+                    return reflect.Definition.reflectDamagePercent;
+            }
+
+            for (int i = 0; i < defender.Known.Count; i++) {
+                AbilityDefinition passive = defender.Known[i];
+                if (passive == null || !passive.passive)
+                    continue;
+                string text = (passive.name + " " + passive.description).ToLowerInvariant();
+                if (!ReturnsDamage(text))
+                    continue;
+                if (passive.modifier > 0f && passive.modifier < 1f)
+                    return Mathf.RoundToInt(passive.modifier * 100f);
+                return 25;
+            }
+
+            return 0;
+        }
+
+        static bool ReturnsDamage(string text) {
+            if (string.IsNullOrEmpty(text))
+                return false;
+            if (text.Contains("espina") || text.Contains("contragolpe"))
+                return true;
+            bool returns = text.Contains("devuelve") || text.Contains("regresa") || text.Contains("retorna");
+            return returns && text.Contains("daño") && (text.Contains("atacante") || text.Contains("golpe"));
         }
 
         Vector3Int PushCell(Vector3Int from, Vector3Int target) {
@@ -510,14 +623,14 @@ namespace HexCombat {
             log.Add(ability.name + " queda activo por " + turns + " turnos.");
         }
 
-        int Power(Combatant actor, AbilityDefinition ability, int skillPower, out bool failed) {
+        int Power(Combatant actor, AbilityDefinition ability, int skillPower, out bool failed, out StrikeResult roll) {
             AttributeId attribute = CombatRules.ParseAttribute(ability.attribute);
             bool inspired = actor.HasInspiration;
             int blessing = actor.HasBlessing ? CombatRules.BlessingSaveBonus : 0;
-            StrikeResult roll = CombatMath.RollStrike(actor.Attributes, attribute, skillPower, CombatRules.CompetenceDieSides, inspired, blessing);
+            roll = CombatMath.RollStrike(actor.Attributes, attribute, skillPower, CombatRules.CompetenceDieSides, inspired, blessing);
             failed = roll.CriticalFailure;
             int power = roll.Total;
-            LogRoll(actor, DescribeRoll(ability.name, roll));
+            RememberStrike(actor, ability.name, roll);
 
             StatusInstance bonus = actor.Statuses.FindRule(status => status.outgoingDamagePercent != 0);
             if (bonus == null)
@@ -532,13 +645,59 @@ namespace HexCombat {
             return Math.Max(0, power);
         }
 
-        bool LogAbilityRoll(Combatant actor, AbilityDefinition ability) {
+        bool RollAbility(Combatant actor, AbilityDefinition ability, out StrikeResult roll) {
             AttributeId attribute = CombatRules.ParseAttribute(ability.attribute);
             bool inspired = actor.HasInspiration;
             int blessing = actor.HasBlessing ? CombatRules.BlessingSaveBonus : 0;
-            StrikeResult roll = CombatMath.RollStrike(actor.Attributes, attribute, 0, CombatRules.CompetenceDieSides, inspired, blessing);
-            LogRoll(actor, DescribeRoll(ability.name, roll));
+            roll = CombatMath.RollStrike(actor.Attributes, attribute, 0, CombatRules.CompetenceDieSides, inspired, blessing);
+            RememberStrike(actor, ability.name, roll);
             return roll.CriticalFailure;
+        }
+
+        void RememberStrike(Combatant actor, string title, StrikeResult roll) {
+            var reveal = new DiceReveal {
+                Title = title,
+                Subtitle = actor != null ? actor.DisplayName : "",
+                OnlyTeam = hideRoll && Multiplayer && actor != null ? actor.Team : (TeamId?)null
+            };
+            reveal.Add("d20", 20, roll.D20, roll.CriticalFailure, roll.CriticalSuccess);
+            if (roll.Competent)
+                reveal.Add("Comp. d" + CombatRules.CompetenceDieSides, CombatRules.CompetenceDieSides, roll.CompetenceDie);
+            if (roll.InspirationDie != 0)
+                reveal.Add("Insp.", 7, roll.InspirationDie);
+            pendingDice.Add(reveal);
+        }
+
+        void RememberSave(Combatant target, AbilityDefinition ability, SaveResult save) {
+            var reveal = new DiceReveal {
+                Title = "Salvación",
+                Subtitle = target.DisplayName + " contra " + ability.name + " · CD " + save.DifficultyClass
+            };
+            reveal.Add("d20", 20, save.D20, save.CriticalFailure, save.CriticalSuccess);
+            if (save.Competent)
+                reveal.Add("Comp. d" + CombatRules.CompetenceDieSides, CombatRules.CompetenceDieSides, save.CompetenceDie);
+            if (save.InspirationDie != 0)
+                reveal.Add("Insp.", 7, save.InspirationDie);
+            pendingDice.Add(reveal);
+        }
+
+        IEnumerator RevealPending() {
+            if (pendingDice.Count == 0)
+                yield break;
+
+            var batch = new List<DiceReveal>(pendingDice);
+            pendingDice.Clear();
+            if (ShowDice != null)
+                yield return ShowDice(batch);
+        }
+
+        static void Finish(Action<bool> completed, bool cast) {
+            if (completed != null)
+                completed(cast);
+        }
+
+        sealed class ResistOutcome {
+            public bool Resisted;
         }
 
         // En PvP la tirada y el aviso de la trampa solo los ve el equipo que la coloca.
@@ -642,7 +801,7 @@ namespace HexCombat {
         }
 
         // RES mitiga lo físico y DES mitiga lo mágico. Los derivados heredan esa familia.
-        // Químico pertenece a las dos, así que recibe ambas mitigaciones de familia.
+        // Químico es físico y mágico a la vez: RES o DES por separado no lo reducen.
         int MitigateFamily(Combatant defender, int amount, string family, EffectTypeDefinition type) {
             bool physical = type != null ? type.BelongsToPhysical : family == "physical";
             bool magical = type != null ? type.BelongsToMagical : family == "magical";
@@ -653,19 +812,29 @@ namespace HexCombat {
                 return amount;
             }
 
+            int resilience = defender.Attributes[(int)AttributeId.RES];
+            int dexterity = defender.Attributes[(int)AttributeId.DEX];
+            if (physical && magical) {
+                if (!CombatMath.FamilyMitigates(resilience) || !CombatMath.FamilyMitigates(dexterity))
+                    return amount;
+                amount = CombatMath.Mitigate(amount, resilience);
+                return CombatMath.Mitigate(amount, dexterity);
+            }
+
             if (physical)
-                amount = CombatMath.Mitigate(amount, defender.Attributes[(int)AttributeId.RES]);
+                amount = CombatMath.Mitigate(amount, resilience);
             if (magical)
-                amount = CombatMath.Mitigate(amount, defender.Attributes[(int)AttributeId.DEX]);
+                amount = CombatMath.Mitigate(amount, dexterity);
             return amount;
         }
 
         // La resistencia de tipo no sube al padre ni baja a un derivado.
+        // Químico sí cede ante su resistencia propia, o ante física y mágica a la vez.
         int MitigateExactType(Combatant defender, int amount, EffectTypeDefinition type) {
             if (type == null || amount <= 0)
                 return amount;
 
-            int resistance = defender.ResistanceOf(type);
+            int resistance = defender.ResistanceAgainst(type);
             if (resistance <= 0)
                 return amount;
 

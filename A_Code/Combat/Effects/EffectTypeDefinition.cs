@@ -72,6 +72,7 @@ namespace HexCombat {
 
         // La resistencia de tipo solo coincide con el tipo exacto, ya resuelto.
         // Sangrado no usa la resistencia de Físico, y Natural no usa la de Mágico.
+        // Químico es la excepción y se resuelve en Combatant.ResistanceAgainst.
         public bool MatchesResistance(string resistanceTypeId) {
             if (string.IsNullOrEmpty(resistanceTypeId))
                 return false;

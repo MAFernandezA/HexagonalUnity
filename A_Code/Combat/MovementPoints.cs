@@ -5,6 +5,15 @@ namespace HexCombat {
         public int WalkLeft;
         public bool AbilityLocked;
 
+        // PM es lo que queda para caminar. PA queda en 1 mientras la ficha todavía puede actuar.
+        public int MovePoints {
+            get { return WalkLeft; }
+        }
+
+        public int ActionPoints {
+            get { return Current > 0 ? CombatRules.AbilityReserve : 0; }
+        }
+
         public void Reset(int points, int walkPoints) {
             Max = points;
             Current = points;

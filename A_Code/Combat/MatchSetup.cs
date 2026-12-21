@@ -206,14 +206,18 @@ namespace HexCombat {
 
         static UnityEngine.Color ClassColor(string rootClassId) {
             switch (rootClassId) {
-                case "bandido": return new UnityEngine.Color(0.72f, 0.38f, 0.82f);
-                case "druida": return new UnityEngine.Color(0.32f, 0.74f, 0.36f);
-                case "luchador": return new UnityEngine.Color(0.90f, 0.48f, 0.20f);
-                case "sacerdote": return new UnityEngine.Color(0.93f, 0.82f, 0.32f);
-                case "hechicero": return new UnityEngine.Color(0.32f, 0.52f, 0.95f);
-                case "bardo": return new UnityEngine.Color(0.90f, 0.38f, 0.58f);
-                default: return new UnityEngine.Color(0.75f, 0.75f, 0.75f);
+                case "bandido": return Hex(0xFF, 0xF4, 0x68);
+                case "druida": return Hex(0xFF, 0x7C, 0x0A);
+                case "luchador": return Hex(0xC6, 0x9B, 0x6D);
+                case "sacerdote": return Hex(0xF4, 0x8C, 0xBA);
+                case "hechicero": return Hex(0x3F, 0xC7, 0xEB);
+                case "bardo": return Hex(0x00, 0xFF, 0x98);
+                default: return Hex(0xBF, 0xBF, 0xBF);
             }
+        }
+
+        static UnityEngine.Color Hex(int r, int g, int b) {
+            return new UnityEngine.Color(r / 255f, g / 255f, b / 255f);
         }
     }
 }

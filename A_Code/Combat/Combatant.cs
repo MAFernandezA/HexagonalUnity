@@ -83,6 +83,29 @@ namespace HexCombat {
             return Resistances[index];
         }
 
+        // Los demás tipos usan solo su resistencia. Químico también usa física y mágica juntas.
+        public int ResistanceAgainst(EffectTypeDefinition damageType) {
+            if (damageType == null)
+                return 0;
+
+            EffectTypeDefinition resolved = damageType.ResolvedType;
+            if (resolved != null && resolved.Matches("quimico")) {
+                return CombatMath.ChemicalResistance(
+                    ResistanceById("quimico"),
+                    ResistanceById("fisico"),
+                    ResistanceById("magico"));
+            }
+
+            return ResistanceOf(damageType);
+        }
+
+        int ResistanceById(string typeId) {
+            int index = CombatRules.ResistanceIndex(typeId);
+            if (index < 0)
+                return 0;
+            return Resistances[index];
+        }
+
         public void SetResistance(int index, int value) {
             if (index < 0 || index >= Resistances.Length)
                 return;
@@ -273,7 +296,11 @@ namespace HexCombat {
         }
 
         public void ChangeHealth(int delta) {
+            int before = Health;
             Health = Mathf.Clamp(Health + delta, 0, MaxHealth);
+            int applied = Health - before;
+            if (applied != 0)
+                CombatSession.ShowHealthPopup(this, applied);
             if (!IsAlive)
                 Piece.SetDefeated();
         }

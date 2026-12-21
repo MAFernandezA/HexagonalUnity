@@ -29,6 +29,8 @@ namespace HexCombat {
         public bool dodgesNextHit;
         public int damageReductionPercent;
         public int outgoingDamagePercent;
+        // Porcentaje del daño recibido que vuelve a quien golpeó. Espinas y contragolpe lo usan.
+        public int reflectDamagePercent;
         public bool periodicDamage;
         public bool periodicHeal;
         public bool consumedOnTrigger;

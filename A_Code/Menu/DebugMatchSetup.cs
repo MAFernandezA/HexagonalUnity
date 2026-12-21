@@ -139,7 +139,7 @@ public class DebugMatchSetup : MonoBehaviour {
             ? "Multijugador local. En combate, Cambiar de equipo te deja depurar los dos lados.\nEl DM ocupa el Equipo 2. Máximo 5 fichas por lado."
             : "La IA juega el lado que no controlas. El lado inicial abre la ronda.\nEl DM ocupa el Equipo 2. Máximo 5 fichas por lado.";
         summary.text += "\nCada ficha reparte FUE, DES, INT, CAR y RES con 9, 8, 7, 5 y 3. Clic en un atributo cambia su valor.";
-        summary.text += "\nLas resistencias de tipo empiezan en 0. Clic en una resistencia la sube. Solo amortigua ese mismo tipo.";
+        summary.text += "\nLas resistencias de tipo empiezan en 0. Clic en una resistencia la sube. Cada una amortigua su tipo. Químico también cede si hay resistencia física y mágica a la vez.";
         summary.text += "\nClic o clic derecho en una clase abre el árbol: base, especialización y subespecialización.";
         if (classMenuOpen)
             DrawClassMenu();

@@ -69,7 +69,7 @@ public class GuideBook {
                 break;
             case 7:
                 DrawDamageDiagram(panel);
-                Body(panel, 820f, "El daño es Físico o Mágico. Físico incluye Sangrado, Gélido y Fuego. Mágico incluye Psicológico, Divino, Químico y Natural. Veneno se trata como Químico.\n\nRES reduce daño físico. DEX reduce daño mágico.\n\nLos estados del mismo nombre no se acumulan: el más reciente reemplaza al anterior. Silencio, Aturdimiento, Parálisis, Ceguera, Incapacidad, Provocado, Ejecución, Bendición, Inspiración y Escudo ya forman parte del combate.");
+                Body(panel, 820f, "El daño es Físico o Mágico. Físico incluye Sangrado, Gélido y Fuego. Mágico incluye Psicológico, Divino y Natural. Químico cuenta como físico y mágico a la vez. Veneno se trata como Químico.\n\nRES reduce daño físico. DEX reduce daño mágico. Químico solo se reduce si RES y DEX actúan juntas, o si hay resistencia específica de Químico. También cede si el objetivo resiste físico y mágico a la vez.\n\nLos estados del mismo nombre no se acumulan: el más reciente reemplaza al anterior. Silencio, Aturdimiento, Parálisis, Ceguera, Incapacidad, Provocado, Ejecución, Bendición, Inspiración y Escudo ya forman parte del combate.");
                 break;
             default:
                 DrawControlDiagram(panel);
@@ -117,7 +117,7 @@ public class GuideBook {
         Step(frame, "F", "Físico", new Vector2(40f, -110f), new Color(0.40f, 0.24f, 0.16f, 1f));
         Step(frame, "M", "Mágico", new Vector2(270f, -110f), new Color(0.22f, 0.24f, 0.46f, 1f));
         Step(frame, "V", "Veneno = Químico", new Vector2(500f, -110f), new Color(0.22f, 0.36f, 0.22f, 1f));
-        Caption(frame, "Sangrado, Gélido y Fuego son físicos. Psicológico, Divino, Químico y Natural son mágicos.", new Vector2(20f, -280f));
+        Caption(frame, "Sangrado, Gélido y Fuego son físicos. Psicológico, Divino y Natural son mágicos. Químico es físico y mágico a la vez.", new Vector2(20f, -280f));
     }
 
     void DrawControlDiagram(Transform panel) {

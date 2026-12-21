@@ -127,8 +127,22 @@ namespace HexCombat {
 
         // La resistencia de tipo solo amortigua su propio tipo, ya resuelto.
         // Natural no amortigua Divino ni el padre Mágico. Físico no amortigua Sangrado.
+        // Químico es la excepción: también cede si hay resistencia física y mágica a la vez.
         public static bool TypeResistanceApplies(EffectTypeDefinition damageType, string resistanceTypeId) {
             return damageType != null && damageType.MatchesResistance(resistanceTypeId);
+        }
+
+        public static bool FamilyMitigates(int resistanceStat) {
+            if (resistanceStat <= 0)
+                return false;
+            return 0.2 * Math.Log(resistanceStat) - 0.4 > 0;
+        }
+
+        // Químico se amortigua con su resistencia propia, o con física y mágica juntas.
+        // Si solo existe una de las dos familias, esa resistencia no basta.
+        public static int ChemicalResistance(int chemical, int physical, int magical) {
+            int dual = physical > 0 && magical > 0 ? Math.Min(physical, magical) : 0;
+            return Math.Max(Math.Max(0, chemical), dual);
         }
 
         // Misma curva que RES y DES. Un valor 0 deja el daño intacto.
@@ -337,7 +351,18 @@ namespace HexCombat {
                 && !TypeResistanceApplies(magic, "natural")
                 && nature.BelongsToMagical
                 && !nature.BelongsToPhysical;
-            return modifiers && strike && health && save && difficulty && enemyHealth && competence && blessing && spellDc && minion && revive && typed;
+            EffectTypeDefinition chemical = EffectLibrary.FindType("quimico");
+            EffectTypeDefinition poison = EffectLibrary.FindType("veneno");
+            bool chemicalRule = chemical != null && poison != null
+                && chemical.BelongsToPhysical && chemical.BelongsToMagical
+                && poison.ResolvedType == chemical
+                && ChemicalResistance(0, 5, 0) == 0
+                && ChemicalResistance(0, 0, 5) == 0
+                && ChemicalResistance(0, 5, 7) == 5
+                && ChemicalResistance(8, 5, 7) == 8
+                && FamilyMitigates(10)
+                && !FamilyMitigates(1);
+            return modifiers && strike && health && save && difficulty && enemyHealth && competence && blessing && spellDc && minion && revive && typed && chemicalRule;
         }
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -6,6 +7,7 @@ using UnityEngine.UI;
 namespace HexCombat {
     public class CombatHud : MonoBehaviour {
         const float Gap = 8f;
+        const bool ShowDicePanel = false;
         readonly List<HudButton> buttons = new List<HudButton>();
         readonly List<RectTransform> blockers = new List<RectTransform>();
         readonly List<RosterCard> cards = new List<RosterCard>();
@@ -17,7 +19,6 @@ namespace HexCombat {
         RectTransform abilityRow;
         RectTransform passiveRow;
         RectTransform reactionRow;
-        RectTransform supportRow;
         RectTransform turnRow;
         RectTransform teamOneList;
         RectTransform teamTwoList;
@@ -29,6 +30,12 @@ namespace HexCombat {
         Text tooltipText;
         RectTransform trapTip;
         Text trapTipText;
+        RectTransform dicePanel;
+        Text diceTitle;
+        Text diceSubtitle;
+        Text diceStatus;
+        readonly List<Text> diceValues = new List<Text>();
+        readonly List<Text> diceLabels = new List<Text>();
         RectTransform statsHover;
         Combatant statsOwner;
         string shownKey = "";
@@ -96,11 +103,8 @@ namespace HexCombat {
             Title(reactionSection, "Reacciones");
             reactionRow = Band(reactionSection, "ReactionRow", 8f, 6f, 28f);
 
-            RectTransform supportSection = Section(bottom, "Apoyo", new Color(0.10f, 0.12f, 0.16f, 1f), new Vector2(0f, 0f), new Vector2(0.58f, 0f), new Vector2(8f, 8f), new Vector2(-4f, 64f));
-            Title(supportSection, "Apoyo");
-            supportRow = Band(supportSection, "SupportRow", 8f, 6f, 34f);
-
-            RectTransform turnSection = Section(bottom, "Acciones", new Color(0.10f, 0.12f, 0.16f, 1f), new Vector2(0.58f, 0f), new Vector2(1f, 0f), new Vector2(4f, 8f), new Vector2(-8f, 64f));
+            // Apoyo queda oculto mientras Bendición e Inspiración estén fuera.
+            RectTransform turnSection = Section(bottom, "Acciones", new Color(0.10f, 0.12f, 0.16f, 1f), new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(8f, 8f), new Vector2(-8f, 64f));
             Title(turnSection, "Acciones de turno");
             turnRow = Band(turnSection, "TurnRow", 8f, 6f, 34f);
 
@@ -145,6 +149,142 @@ namespace HexCombat {
             if (trapImage != null)
                 trapImage.raycastTarget = false;
             trapTip.gameObject.SetActive(false);
+
+            dicePanel = Section(root, "Dice", new Color(0.06f, 0.07f, 0.10f, 0.96f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            dicePanel.pivot = new Vector2(0.5f, 0.5f);
+            dicePanel.sizeDelta = new Vector2(300f, 230f);
+            diceTitle = Label(dicePanel, "DiceTitle", 20, TextAnchor.UpperCenter);
+            diceTitle.rectTransform.offsetMin = new Vector2(12f, 188f);
+            diceTitle.rectTransform.offsetMax = new Vector2(-12f, -10f);
+            diceSubtitle = Label(dicePanel, "DiceSubtitle", 15, TextAnchor.UpperCenter);
+            diceSubtitle.rectTransform.offsetMin = new Vector2(12f, 160f);
+            diceSubtitle.rectTransform.offsetMax = new Vector2(-12f, -42f);
+            diceStatus = Label(dicePanel, "DiceStatus", 16, TextAnchor.LowerCenter);
+            diceStatus.rectTransform.offsetMin = new Vector2(12f, 10f);
+            diceStatus.rectTransform.offsetMax = new Vector2(-12f, -188f);
+            Image diceImage = dicePanel.GetComponent<Image>();
+            if (diceImage != null)
+                diceImage.raycastTarget = false;
+            dicePanel.gameObject.SetActive(false);
+        }
+
+        // Mientras las tiradas estén fuera de la presentación, el panel no se muestra ni detiene el combate.
+        public IEnumerator PlayDice(IList<DiceReveal> reveals, TeamId viewer) {
+            if (dicePanel == null || reveals == null || !ShowDicePanel)
+                yield break;
+
+            for (int i = 0; i < reveals.Count; i++) {
+                DiceReveal reveal = reveals[i];
+                if (reveal == null || reveal.Faces.Count == 0)
+                    continue;
+                if (reveal.OnlyTeam != null && reveal.OnlyTeam.Value != viewer)
+                    continue;
+
+                ShowDiceReveal(reveal);
+                float elapsed = 0f;
+                float nextShuffle = 0f;
+                while (elapsed < 1f) {
+                    if (elapsed >= nextShuffle) {
+                        ShuffleDice(reveal);
+                        nextShuffle += 0.06f;
+                    }
+
+                    elapsed += Time.deltaTime;
+                    yield return null;
+                }
+
+                RevealDice(reveal);
+                yield return new WaitForSeconds(1f);
+            }
+
+            dicePanel.gameObject.SetActive(false);
+        }
+
+        void ShowDiceReveal(DiceReveal reveal) {
+            dicePanel.SetAsLastSibling();
+            dicePanel.gameObject.SetActive(true);
+            diceTitle.text = reveal.Title;
+            diceSubtitle.text = reveal.Subtitle;
+            diceStatus.text = "Tirando...";
+            EnsureDiceSlots(reveal.Faces.Count);
+            PlaceDicePanel();
+            for (int i = 0; i < diceValues.Count; i++) {
+                bool used = i < reveal.Faces.Count;
+                diceValues[i].transform.parent.gameObject.SetActive(used);
+                if (!used)
+                    continue;
+                diceLabels[i].text = reveal.Faces[i].Label;
+                diceValues[i].color = Color.white;
+            }
+        }
+
+        void ShuffleDice(DiceReveal reveal) {
+            for (int i = 0; i < reveal.Faces.Count && i < diceValues.Count; i++) {
+                int sides = reveal.Faces[i].Sides;
+                diceValues[i].text = UnityEngine.Random.Range(1, sides + 1).ToString();
+            }
+        }
+
+        void RevealDice(DiceReveal reveal) {
+            string status = "Resultado";
+            for (int i = 0; i < reveal.Faces.Count && i < diceValues.Count; i++) {
+                DieFace face = reveal.Faces[i];
+                diceValues[i].text = face.Value.ToString();
+                if (face.CriticalFailure) {
+                    diceValues[i].color = new Color(1f, 0.45f, 0.38f, 1f);
+                    status = "Fallo crítico";
+                } else if (face.CriticalSuccess) {
+                    diceValues[i].color = new Color(1f, 0.86f, 0.38f, 1f);
+                    status = "Acierto crítico";
+                }
+            }
+
+            diceStatus.text = status;
+        }
+
+        void EnsureDiceSlots(int count) {
+            while (diceValues.Count < count) {
+                int index = diceValues.Count;
+                RectTransform slot = Panel(dicePanel, "Die" + index, new Color(0.14f, 0.16f, 0.22f, 1f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+                slot.pivot = new Vector2(0.5f, 0.5f);
+                slot.sizeDelta = new Vector2(96f, 96f);
+                Text value = Label(slot, "Value", 34, TextAnchor.MiddleCenter);
+                value.rectTransform.offsetMin = new Vector2(4f, 28f);
+                value.rectTransform.offsetMax = new Vector2(-4f, -6f);
+                Text label = Label(slot, "Label", 13, TextAnchor.LowerCenter);
+                label.rectTransform.offsetMin = new Vector2(4f, 4f);
+                label.rectTransform.offsetMax = new Vector2(-4f, -68f);
+                diceValues.Add(value);
+                diceLabels.Add(label);
+            }
+
+            float width = Mathf.Max(300f, 36f + count * 108f);
+            dicePanel.sizeDelta = new Vector2(width, 230f);
+            float start = -((count - 1) * 108f) * 0.5f;
+            for (int i = 0; i < count; i++) {
+                RectTransform slot = diceValues[i].transform.parent as RectTransform;
+                slot.anchoredPosition = new Vector2(start + i * 108f, -10f);
+            }
+        }
+
+        // El centro del tablero queda libre. Si ese hueco no alcanza, el panel va al centro de la pantalla.
+        void PlaceDicePanel() {
+            Rect canvas = canvasRoot.rect;
+            float left = 328f;
+            float right = canvas.width - 328f;
+            float bottom = 272f;
+            float top = canvas.height - 184f;
+            float freeWidth = right - left;
+            float freeHeight = top - bottom;
+            Vector2 size = dicePanel.sizeDelta;
+            if (freeWidth >= size.x + 16f && freeHeight >= size.y + 16f) {
+                float x = (left + right) * 0.5f - canvas.width * 0.5f;
+                float y = (bottom + top) * 0.5f - canvas.height * 0.5f;
+                dicePanel.anchoredPosition = new Vector2(x, y);
+                return;
+            }
+
+            dicePanel.anchoredPosition = Vector2.zero;
         }
 
         public void ShowTrapInfo(string text, Vector2 screen) {
@@ -181,8 +321,7 @@ namespace HexCombat {
                 title += "\nSin ficha activa";
             else {
                 title += "\nActúa " + active.DisplayName;
-                title += "\nPM " + active.Movement.Current + "/" + active.Movement.Max
-                    + "   Pasos " + active.Movement.WalkLeft;
+                title += "\nPM " + active.Movement.MovePoints + "   PA " + active.Movement.ActionPoints;
                 if (active.Movement.AbilityLocked || !active.Movement.CanWalk())
                     title += "   Solo habilidad";
             }
@@ -266,7 +405,6 @@ namespace HexCombat {
             Clear(abilityRow);
             Clear(passiveRow);
             Clear(reactionRow);
-            Clear(supportRow);
             Clear(turnRow);
             if (session.Winner != null) {
                 ClearVictoryButtons();
@@ -282,7 +420,6 @@ namespace HexCombat {
 
             FillPassives(active);
             FillReactions(session);
-            FillSupport(session, active);
             FillTurnActions(session, active);
             FillAbilities(session, active);
         }
@@ -362,32 +499,6 @@ namespace HexCombat {
                 button.Owner = owner;
                 button.Caption.fontSize = 13;
             }
-        }
-
-        void FillSupport(CombatSession session, Combatant active) {
-            float slot = 156f;
-            int shown = 0;
-            if (active.Team == session.LocalTeam && !active.HasBlessing) {
-                SupportButton(session.GrantBlessingToActive, "Dar bendición", 0, slot);
-                shown += 1;
-            }
-            if (active.Team == session.LocalTeam && !active.HasInspiration) {
-                SupportButton(session.GrantInspirationToActive, "Dar inspiración", 1, slot);
-                shown += 1;
-            }
-
-            Combatant holder = session.LocalInspirationHolder();
-            if (holder != null && active.Team == session.LocalTeam && holder != active && !active.HasInspiration) {
-                SupportButton(session.PassInspirationToActive, "Pasar inspiración", 3, slot);
-                shown += 1;
-            }
-
-            if (shown == 0)
-                Note(supportRow, "Sin acciones de apoyo");
-        }
-
-        void SupportButton(Action click, string caption, int index, float slot) {
-            Button(supportRow, caption, new Vector2(index * (slot + Gap), 0f), new Vector2(slot, 32f), click, new Color(0.16f, 0.28f, 0.26f, 1f));
         }
 
         void FillTurnActions(CombatSession session, Combatant active) {
@@ -491,7 +602,8 @@ namespace HexCombat {
                 text.text = (mark.Length > 0 ? mark + "\n" : "")
                     + fighter.DisplayName + " · " + RoleName(fighter.CombatRole)
                     + "\nVida " + fighter.Health + "/" + fighter.MaxHealth
-                    + "\nPM " + fighter.Movement.Current + " · Iniciativa " + initiative
+                    + "\nPM " + fighter.Movement.MovePoints + " · PA " + fighter.Movement.ActionPoints
+                    + " · Iniciativa " + initiative
                     + StatusLine(fighter);
                 if (chosen)
                     AddStatsHover(card, fighter);
@@ -617,6 +729,7 @@ namespace HexCombat {
             rect.pivot = new Vector2(0f, 0.5f);
             rect.sizeDelta = size;
             rect.anchoredPosition = position;
+            Frame(rect);
             Text text = Label(rect, "Caption", 15, TextAnchor.MiddleCenter);
             text.text = caption;
             var button = new HudButton {
@@ -638,7 +751,17 @@ namespace HexCombat {
         }
 
         RectTransform Section(Transform parent, string name, Color color, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax) {
-            return Panel(parent, name, color, anchorMin, anchorMax, offsetMin, offsetMax);
+            RectTransform rect = Panel(parent, name, color, anchorMin, anchorMax, offsetMin, offsetMax);
+            Frame(rect);
+            return rect;
+        }
+
+        static void Frame(RectTransform rect) {
+            Outline outline = rect.gameObject.GetComponent<Outline>();
+            if (outline == null)
+                outline = rect.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0.42f, 0.48f, 0.58f, 0.95f);
+            outline.effectDistance = new Vector2(1.5f, -1.5f);
         }
 
         RectTransform Inner(RectTransform parent, string name) {
@@ -732,7 +855,7 @@ namespace HexCombat {
         }
 
         static string CostLabel(AbilityDefinition ability) {
-            return ability.spendsMovement ? "Gasta PM" : "Sin coste";
+            return ability.spendsMovement ? "Gasta PA" : "Sin coste";
         }
 
         static string RoleName(Role role) {
