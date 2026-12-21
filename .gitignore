@@ -1,0 +1,59 @@
+# Unity genera estas carpetas al abrir el proyecto. Son pesadas y cambian en cada máquina.
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Archivos de IDE y soluciones que Unity vuelve a crear.
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.unityproj
+*.sln
+*.slnx
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Compilados y paquetes exportados.
+*.apk
+*.aab
+*.unitypackage
+*.app
+sysinfo.txt
+crashlytics-build.properties
+crashlytics-build-id.txt
+
+# Addressables generados en local.
+/[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/*/*.bin*
+/[Aa]ssets/[Ss]treamingAssets/aa.meta
+/[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# Archivos históricos de documentación. Las versiones vivas sí entran al repo.
+*.rar
+
+# Bloqueos temporales de Office.
+~$*
+~*.tmp
+
+# Restos del sistema.
+.DS_Store
+Thumbs.db
+Desktop.ini
