@@ -78,7 +78,7 @@ Las cajas de estado toman el color del tipo de efecto. Si el estado no tiene tip
 | Mágico | `#3373FF` | `#1F4CC7` |
 | Fuego | `#FF591F` | `#D13814` |
 | Gélido | `#C7C7CC` | `#9499A3` |
-| Sangrado | `#8C1F24` | `#BD3D3D` |
+| Lacerante | `#8C1F24` | `#BD3D3D` |
 | Químico | `#FFE033` | `#D6B21A` |
 | Veneno, en su asset | `#FFE033` | `#D6B21A` |
 | Natural | `#38B847` | `#1F852E` |
@@ -104,7 +104,7 @@ Los estados no tienen color propio. Bendición, Inspiración y el resto se pinta
 | Botón de reacción | `#473329` |
 | Botón de apoyo | `#294742` |
 | Terminar turno, Jugar, Continuar y Empezar combate | `#386B4C` |
-| Tanque toma el turno | `#334761` |
+| Tanque toma el turno (botón del prototipo pendiente de retirar) | `#334761` |
 | Cambiar de equipo | `#473D29` |
 | Habilidad armada y opción seleccionada | `#B88F2E` en el HUD, `#B8942E` en el menú |
 | Botón inactivo del HUD | `#1F2126` |
