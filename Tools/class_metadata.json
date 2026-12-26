@@ -1,0 +1,389 @@
+[
+  {
+    "id": "bandido",
+    "name": "Bandido",
+    "flavorName": "Ratero",
+    "role": "Mdps",
+    "parentId": "",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "asesino",
+    "name": "Asesino",
+    "flavorName": "Cholo",
+    "role": "Rdps",
+    "parentId": "embaucador",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "portador-de-secretos",
+    "name": "Portador de Secretos",
+    "flavorName": "Viejo Chismoso",
+    "role": "Mdps",
+    "parentId": "bandido",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "embaucador",
+    "name": "Embaucador",
+    "flavorName": "5 Ases",
+    "role": "Mdps",
+    "parentId": "bandido",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "cazador-de-cabezas",
+    "name": "Cazador de Cabezas",
+    "flavorName": "Asaltante",
+    "role": "Mdps",
+    "parentId": "embaucador",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "maestro-de-venenos",
+    "name": "Maestro de Venenos",
+    "flavorName": "Barman Metiche",
+    "role": "Mdps",
+    "parentId": "portador-de-secretos",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "artista-del-miedo",
+    "name": "Artista del Miedo",
+    "flavorName": "Gata Rompe Hogares",
+    "role": "Rdps",
+    "parentId": "portador-de-secretos",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "druida",
+    "name": "Druida",
+    "flavorName": "Loquito del Centro",
+    "role": "Mdps",
+    "parentId": "",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "druida-del-bosque",
+    "name": "Druida del Bosque",
+    "flavorName": "Drogadicto",
+    "role": "Healer",
+    "parentId": "druida",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "druida-de-la-furia",
+    "name": "Druida de la Furia",
+    "flavorName": "Esquizofrenico",
+    "role": "Mdps",
+    "parentId": "druida",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "heraldo-del-crepusculo",
+    "name": "Heraldo del Crepúsculo",
+    "flavorName": "Crikoso",
+    "role": "Rdps",
+    "parentId": "druida-del-bosque",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "heraldo-del-amanecer",
+    "name": "Heraldo del Amanecer",
+    "flavorName": "Marigooano",
+    "role": "Healer",
+    "parentId": "druida-del-bosque",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "guardian-lupino",
+    "name": "Guardián Lupino",
+    "flavorName": "Licantropia Clinica",
+    "role": "Tank",
+    "parentId": "druida-de-la-furia",
+    "controlArea": true,
+    "specializationPicks": 1
+  },
+  {
+    "id": "cazador-de-tormentas",
+    "name": "Cazador de Tormentas",
+    "flavorName": "Esquizofrenico Paranoide",
+    "role": "Rdps",
+    "parentId": "druida-de-la-furia",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "luchador",
+    "name": "Luchador",
+    "flavorName": "Portero de edificio",
+    "role": "Tank",
+    "parentId": "",
+    "controlArea": true,
+    "specializationPicks": 1
+  },
+  {
+    "id": "guerrero",
+    "name": "Guerrero",
+    "flavorName": "Cadenero de antro",
+    "role": "Mdps",
+    "parentId": "luchador",
+    "controlArea": true,
+    "specializationPicks": 1
+  },
+  {
+    "id": "guardian",
+    "name": "Guardián",
+    "flavorName": "Guardia de centro comercial",
+    "role": "Tank",
+    "parentId": "luchador",
+    "controlArea": true,
+    "specializationPicks": 1
+  },
+  {
+    "id": "aniquilador",
+    "name": "Aniquilador",
+    "flavorName": "Coach de Artes Marciales",
+    "role": "Mdps",
+    "parentId": "guerrero",
+    "controlArea": true,
+    "specializationPicks": 1
+  },
+  {
+    "id": "centinela",
+    "name": "Centinela",
+    "flavorName": "Asistente de Gerente de Seguridad",
+    "role": "Tank",
+    "parentId": "guerrero",
+    "controlArea": true,
+    "specializationPicks": 1
+  },
+  {
+    "id": "protector",
+    "name": "Protector",
+    "flavorName": "",
+    "role": "Tank",
+    "parentId": "guardian",
+    "controlArea": true,
+    "specializationPicks": 1
+  },
+  {
+    "id": "pacificador",
+    "name": "Pacificador",
+    "flavorName": "Policia Corrupto",
+    "role": "Mdps",
+    "parentId": "guardian",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "sacerdote",
+    "name": "Sacerdote",
+    "flavorName": "Monaguillo",
+    "role": "Healer",
+    "parentId": "",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "paladin",
+    "name": "Paladín",
+    "flavorName": "Misionero",
+    "role": "Mdps",
+    "parentId": "sacerdote",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "invocador-de-milagros",
+    "name": "Invocador de Milagros",
+    "flavorName": "Viejo Pirujo",
+    "role": "Healer",
+    "parentId": "sacerdote",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "guerrero-divino",
+    "name": "Guerrero Divino",
+    "flavorName": "El Fokin Papa",
+    "role": "Tank",
+    "parentId": "paladin",
+    "controlArea": true,
+    "specializationPicks": 1
+  },
+  {
+    "id": "martir",
+    "name": "Mártir",
+    "flavorName": "Borrachito de Iglesia",
+    "role": "Mdps",
+    "parentId": "paladin",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "guia-del-alma",
+    "name": "Guía del Alma",
+    "flavorName": "Yo te saco de trabajar",
+    "role": "Healer",
+    "parentId": "invocador-de-milagros",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "invocador-de-esbirros",
+    "name": "Invocador de Esbirros",
+    "flavorName": "Proxeneta",
+    "role": "Rdps",
+    "parentId": "invocador-de-milagros",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "hechicero",
+    "name": "Hechicero",
+    "flavorName": "Otaku",
+    "role": "Rdps",
+    "parentId": "",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "artificiero-arcano",
+    "name": "Artificiero Arcano",
+    "flavorName": "Fan de One Piece",
+    "role": "Rdps",
+    "parentId": "hechicero",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "conjurador",
+    "name": "Conjurador",
+    "flavorName": "Jugador de Yu-Gi-Oh",
+    "role": "Rdps",
+    "parentId": "hechicero",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "brujo",
+    "name": "Brujo",
+    "flavorName": "Neko Kawaii UWU",
+    "role": "Rdps",
+    "parentId": "conjurador",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "arcanista",
+    "name": "Arcanista",
+    "flavorName": "Espanta Viejas",
+    "role": "Rdps",
+    "parentId": "artificiero-arcano",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "tecnomante",
+    "name": "Tecnomante",
+    "flavorName": "Gordo de la Frikiplaza",
+    "role": "Rdps",
+    "parentId": "artificiero-arcano",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "archimago",
+    "name": "Archimago",
+    "flavorName": "Administrador de Discord",
+    "role": "Rdps",
+    "parentId": "conjurador",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "bardo",
+    "name": "Bardo",
+    "flavorName": "Desquehacerado",
+    "role": "Bard",
+    "parentId": "",
+    "controlArea": false,
+    "specializationPicks": 3
+  },
+  {
+    "id": "virtuoso-del-eter",
+    "name": "Virtuoso del Eter",
+    "flavorName": "",
+    "role": "Bard",
+    "parentId": "bardo",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "maestro-de-leyendas",
+    "name": "Maestro de Leyendas",
+    "flavorName": "",
+    "role": "Bard",
+    "parentId": "bardo",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "mc-dinero",
+    "name": "MC Dinero",
+    "flavorName": "",
+    "role": "Bard",
+    "parentId": "bardo",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "guardian-de-festival",
+    "name": "Guardian de Festival",
+    "flavorName": "",
+    "role": "Bard",
+    "parentId": "bardo",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "juglar-del-destino",
+    "name": "Juglar del Destino",
+    "flavorName": "",
+    "role": "Bard",
+    "parentId": "bardo",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "trovador-de-guerra",
+    "name": "Trovador de Guerra",
+    "flavorName": "",
+    "role": "Bard",
+    "parentId": "bardo",
+    "controlArea": false,
+    "specializationPicks": 1
+  },
+  {
+    "id": "hechicero-del-verso",
+    "name": "Hechicero del Verso",
+    "flavorName": "",
+    "role": "Bard",
+    "parentId": "bardo",
+    "controlArea": false,
+    "specializationPicks": 1
+  }
+]

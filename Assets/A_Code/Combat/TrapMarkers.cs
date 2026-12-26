@@ -22,6 +22,7 @@ namespace HexCombat {
                     world.y -= board.tilemap.cellSize.y * 0.22f;
                     world.z = -0.4f;
                     marker.transform.position = world;
+                    marker.color = trap.Armed ? Color.white : new Color(1f, 0.78f, 0.5f, 0.55f);
                     marker.gameObject.SetActive(true);
                 }
             }

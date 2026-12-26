@@ -322,15 +322,17 @@ namespace HexCombat {
             else {
                 title += "\nActúa " + active.DisplayName;
                 title += "\nPM " + active.Movement.MovePoints + "   PA " + active.Movement.ActionPoints;
-                if (active.Movement.AbilityLocked || !active.Movement.CanWalk())
-                    title += "   Solo habilidad";
+                if (!active.Movement.CanWalk())
+                    title += "   Movimiento cerrado";
             }
 
             title += "\nControlas " + (session.LocalTeam == TeamId.Team1 ? "Equipo 1" : "Equipo 2")
                 + (session.Multiplayer ? " · multijugador" : " · contra IA");
             turnText.text = title;
 
-            if (!string.IsNullOrEmpty(session.ArmedName))
+            if (session.WaitingReaction)
+                hintText.text = "Elige una reacción disponible o pulsa Pasar.";
+            else if (!string.IsNullOrEmpty(session.ArmedName))
                 hintText.text = "Preparada: " + session.ArmedName + ". Clic izquierdo confirma el objetivo.";
             else
                 hintText.text = "Clic derecho: ver camino. Soltar: mover. Clic en una ficha: seleccionarla.";
@@ -418,8 +420,18 @@ namespace HexCombat {
             if (active == null)
                 return;
 
+            if (session.WaitingReaction) {
+                FillReactions(session);
+                return;
+            }
+
             FillPassives(active);
-            FillReactions(session);
+            var reactions = new List<string>();
+            foreach (AbilityDefinition ability in active.Known)
+                if (ability.modality == "reaction")
+                    reactions.Add(ability.name + (ability.IsDefined ? "" : " (pendiente)"));
+            if (reactions.Count > 0 && active.Team == session.LocalTeam)
+                Note(reactionRow, "Reacciones: " + string.Join(" · ", reactions));
             FillTurnActions(session, active);
             FillAbilities(session, active);
         }
@@ -433,7 +445,7 @@ namespace HexCombat {
 
             var actions = new List<AbilityDefinition>();
             for (int i = 0; i < active.Known.Count; i++) {
-                if (active.Known[i] != null && !active.Known[i].passive)
+                if (active.Known[i] != null && !active.Known[i].passive && active.Known[i].modality != "reaction")
                     actions.Add(active.Known[i]);
             }
 
@@ -447,7 +459,10 @@ namespace HexCombat {
             int fontSize = width < 118f ? 13 : 15;
             for (int i = 0; i < actions.Count; i++) {
                 AbilityDefinition ability = actions[i];
-                string caption = ability.name + "\n" + RangeLabel(ability) + " · " + CostLabel(ability);
+                var plan = new AbilityPlan(active, ability);
+                string availability = AbilityCaster.DesignProblem(ability) != null ? "Pendiente"
+                    : active.CooldownOf(ability) > 0 ? "Espera " + active.CooldownOf(ability) : plan.Cost + " PA";
+                string caption = ability.name + "\n" + RangeLabel(ability, plan.Range) + " · " + availability;
                 float x = i * (width + Gap);
                 HudButton button = Button(abilityRow, caption, new Vector2(x, 0f), new Vector2(width, 70f), () => session.Arm(active, ability), new Color(0.16f, 0.22f, 0.30f, 1f));
                 button.Ability = ability;
@@ -470,7 +485,7 @@ namespace HexCombat {
                 rect.pivot = new Vector2(0f, 0.5f);
                 rect.sizeDelta = new Vector2(210f, 0f);
                 rect.anchoredPosition = new Vector2(x, 0f);
-                passive.text = ability.name;
+                passive.text = ability.name + (ability.IsDefined ? "" : " · Pendiente");
                 x += 218f;
                 shown += 1;
             }
@@ -480,37 +495,25 @@ namespace HexCombat {
         }
 
         void FillReactions(CombatSession session) {
-            var owners = new List<Combatant>();
-            var abilities = new List<AbilityDefinition>();
-            session.AppendReactions(owners, abilities);
-            if (abilities.Count == 0) {
-                Note(reactionRow, "Sin reacciones");
-                return;
-            }
-
+            IReadOnlyList<ReactionOption> options = session.ReactionOptions;
             float rowWidth = RowWidth(reactionRow);
-            float width = Mathf.Min(180f, (rowWidth - Gap * (abilities.Count - 1)) / abilities.Count);
-            for (int i = 0; i < abilities.Count; i++) {
-                Combatant owner = owners[i];
-                AbilityDefinition ability = abilities[i];
-                string caption = ability.name + " · " + owner.DisplayName;
-                HudButton button = Button(reactionRow, caption, new Vector2(i * (width + Gap), 0f), new Vector2(width, 28f), () => session.Arm(owner, ability), new Color(0.28f, 0.20f, 0.16f, 1f));
-                button.Ability = ability;
-                button.Owner = owner;
+            float width = (rowWidth - Gap * options.Count) / (options.Count + 1);
+            for (int i = 0; i < options.Count; i++) {
+                ReactionOption option = options[i];
+                string caption = option.Ability.name + " · " + option.Target.DisplayName;
+                HudButton button = Button(reactionRow, caption, new Vector2(i * (width + Gap), 0f), new Vector2(width, 28f), () => session.ChooseReaction(option), new Color(0.28f, 0.20f, 0.16f, 1f));
                 button.Caption.fontSize = 13;
             }
+            Button(reactionRow, "Pasar", new Vector2(options.Count * (width + Gap), 0f), new Vector2(width, 28f), session.PassReaction, new Color(0.20f, 0.28f, 0.38f, 1f));
         }
 
         void FillTurnActions(CombatSession session, Combatant active) {
-            if (active.Team != session.LocalTeam) {
-                Note(turnRow, "Espera a que termine el turno rival");
-                return;
-            }
-
             float right = 0f;
-            PlaceRight(turnRow, "Terminar turno", 160f, ref right, session.RequestEndTurn, new Color(0.20f, 0.38f, 0.26f, 1f), null);
-            HudButton swap = PlaceRight(turnRow, "Tanque toma el turno", 190f, ref right, session.RequestSwap, new Color(0.20f, 0.28f, 0.38f, 1f), "swap");
-            swap.Utility = "swap";
+            if (active.Team == session.LocalTeam)
+                PlaceRight(turnRow, "Terminar turno", 160f, ref right, session.RequestEndTurn, new Color(0.20f, 0.38f, 0.26f, 1f), null);
+            else if (!session.Multiplayer)
+                Note(turnRow, "Espera a que termine el turno rival");
+
             if (session.Multiplayer)
                 PlaceRight(turnRow, "Cambiar de equipo", 180f, ref right, session.SwitchLocalTeam, new Color(0.28f, 0.24f, 0.16f, 1f), "team");
         }
@@ -520,11 +523,8 @@ namespace HexCombat {
                 HudButton button = buttons[i];
                 if (button.Ability != null) {
                     bool armed = session.ArmedId == button.Ability.id && session.ArmedOwner == button.Owner;
-                    button.BaseColor = armed ? new Color(0.72f, 0.56f, 0.16f, 1f) : button.IdleColor;
-                } else if (button.Utility == "swap") {
-                    button.BaseColor = session.Turns.CanTankTakeEarlierTurn()
-                        ? new Color(0.20f, 0.28f, 0.38f, 1f)
-                        : new Color(0.12f, 0.13f, 0.15f, 1f);
+                    button.BaseColor = armed ? new Color(0.72f, 0.56f, 0.16f, 1f)
+                        : session.UnavailableReason(button.Owner, button.Ability) != null ? new Color(0.12f, 0.13f, 0.15f, 1f) : button.IdleColor;
                 }
             }
         }
@@ -598,12 +598,11 @@ namespace HexCombat {
                     mark = "Elegida";
                 if (acting)
                     mark += (mark.Length > 0 ? " · " : "") + "Turno";
-                string initiative = fighter.InitiativeDie > 0 ? fighter.InitiativeScore.ToString() : "-";
                 text.text = (mark.Length > 0 ? mark + "\n" : "")
                     + fighter.DisplayName + " · " + RoleName(fighter.CombatRole)
                     + "\nVida " + fighter.Health + "/" + fighter.MaxHealth
                     + "\nPM " + fighter.Movement.MovePoints + " · PA " + fighter.Movement.ActionPoints
-                    + " · Iniciativa " + initiative
+                    + (fighter.CombatRole == Role.Tank ? " · PA def. " + fighter.Movement.DefensivePoints : "")
                     + StatusLine(fighter);
                 if (chosen)
                     AddStatsHover(card, fighter);
@@ -632,6 +631,8 @@ namespace HexCombat {
                     line += ", ";
                 StatusInstance status = fighter.Statuses.Items[i];
                 line += string.IsNullOrEmpty(status.Name) ? status.Kind : status.Name;
+                line += status.Remaining > 0 ? " (" + status.Remaining + ")"
+                    : status.Remaining == CombatRules.EventDuration ? " (evento)" : " (∞)";
             }
 
             if (fighter.Statuses.Items.Count > limit)
@@ -844,18 +845,16 @@ namespace HexCombat {
                 Destroy(parent.GetChild(i).gameObject);
         }
 
-        static string RangeLabel(AbilityDefinition ability) {
+        static string RangeLabel(AbilityDefinition ability, int range) {
             if (ability.target == "self")
                 return "Uno mismo";
-            if (ability.range >= CombatRules.FarRange)
+            if (range > CombatRules.FarRange)
+                return range + " casillas";
+            if (range == CombatRules.FarRange)
                 return "Lejos";
-            if (ability.range <= 0)
+            if (range <= 0)
                 return "Sin objetivo";
             return "Cerca";
-        }
-
-        static string CostLabel(AbilityDefinition ability) {
-            return ability.spendsMovement ? "Gasta PA" : "Sin coste";
         }
 
         static string RoleName(Role role) {

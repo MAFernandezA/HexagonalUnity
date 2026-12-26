@@ -14,6 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: physical
   displayName: Físico
-  description: Contacto directo o un medio de propagación. La Resistencia mitiga este daño.
-  usesMitigation: 1
-  mitigationAttribute: 4
+  description: Contacto directo o un medio de propagación. Se aplica la mayor resistencia entre el tipo particular y Físico.

@@ -5,8 +5,72 @@ using UnityEngine;
 namespace HexCombat {
     [Serializable]
     public class AbilityCatalogFile {
+        public int schemaVersion;
         public string source;
         public ClassDefinition[] classes;
+        public StateDesignDefinition[] states;
+    }
+
+    [Serializable]
+    public class StateDesignDefinition {
+        public string id;
+        public string displayName;
+        public string polarity;
+        public bool offensive;
+        public string description;
+        public string reapplication;
+        public string activation;
+        public string designState;
+    }
+
+    [Serializable]
+    public class AbilityEffectDefinition {
+        public string id;
+        public int order;
+        public string kind;
+        public string effectType;
+        public string stateId;
+        public string attribute;
+        public bool hasBonus;
+        public float bonus;
+        public int duration;
+        public string target;
+        public string targetLabel;
+        public string center;
+        public int radius = -1;
+        public string trigger;
+        public string activation;
+        public string condition;
+        public string conditionText;
+        public bool breakOnDamage;
+        public string[] relatedIds;
+        public string parameter;
+        public string parameterLabel;
+        public string operation;
+        public bool hasValue;
+        public float value;
+        public string valueText;
+        public string unit;
+        public string designState;
+        public string detail;
+        public MinionDefinition minion;
+
+        public bool AppliesTo(string abilityId) {
+            if (relatedIds == null || relatedIds.Length == 0)
+                return true;
+            return Array.IndexOf(relatedIds, abilityId) >= 0;
+        }
+    }
+
+    [Serializable]
+    public class MinionDefinition {
+        public string name;
+        public Role role;
+        public int health;
+        public bool controlArea;
+        public int[] attributes;
+        public int[] resistances;
+        public string[] abilityIds;
     }
 
     [Serializable]
@@ -31,36 +95,36 @@ namespace HexCombat {
         public string effectType;
         public string family;
         public string attribute;
+        public bool hasBonus;
         public float attributeBonus;
-        public float modifier;
-        public string modifierText;
-        public float healAmp;
-        public int duration;
+        public int actionCost;
+        public string modality;
+        public string cooldownUnit;
+        public string durationLabel;
+        public string targetLabel;
+        public string activation;
+        public string trigger;
+        public string requiredState;
+        public string restriction;
+        public string conditionText;
+        public string additionalCost;
+        public string[] relatedIds;
+        public string displacement;
+        public string designState;
+        public AbilityEffectDefinition[] effects;
         public int cooldown;
-        public bool passive;
-        public bool spendsMovement;
-        public bool usableAnyTime;
         public string replaces;
-        public string[] statuses;
-        public string timing;
         public string target;
         public int range;
-        public int baseDamage;
-        public int baseHeal;
         [NonSerialized] public EffectTypeDefinition Effect;
-        [NonSerialized] public int usesPerCombat;
-        [NonSerialized] public int usesPerTurn;
-        [NonSerialized] public int usesPerRound;
-        [NonSerialized] public bool cleanses;
-        [NonSerialized] public bool cleanseSkipOffensive;
-        [NonSerialized] public bool untilSourceNextTurn;
-        [NonSerialized] public bool indefinite;
-        [NonSerialized] public bool cooldownStartsOnExpire;
-        [NonSerialized] public bool grantsInspiration;
-        [NonSerialized] public bool appliesBlessing;
-        [NonSerialized] public bool placesTrap;
-        [NonSerialized] public bool trapArea;
-        [NonSerialized] public int trapTriggerRange;
+        public int usesPerCombat;
+        public int usesPerTurn;
+        public int usesPerRound;
+        public int trapTriggerRange;
+
+        public bool IsDefined {
+            get { return designState == "Definida"; }
+        }
 
         public EffectFamilyDefinition FamilyDefinition {
             get { return Effect != null ? Effect.ResolvedFamily : EffectLibrary.FindFamily(family); }
@@ -77,21 +141,13 @@ namespace HexCombat {
             get { return Effect != null && Effect.IsBlockedBySilence; }
         }
 
-        public bool HasStatus(string status) {
-            if (statuses == null)
-                return false;
-            for (int i = 0; i < statuses.Length; i++) {
-                if (statuses[i] == status)
-                    return true;
-            }
-
-            return false;
-        }
+        public bool passive => modality == "passive";
     }
 
     public class AbilityCatalog {
         public readonly string Source;
         readonly Dictionary<string, ClassDefinition> byId = new Dictionary<string, ClassDefinition>();
+        readonly Dictionary<string, AbilityDefinition> abilitiesById = new Dictionary<string, AbilityDefinition>();
 
         AbilityCatalog(AbilityCatalogFile file) {
             Source = file.source;
@@ -99,8 +155,13 @@ namespace HexCombat {
                 return;
             for (int i = 0; i < file.classes.Length; i++) {
                 ClassDefinition entry = file.classes[i];
-                if (entry != null && !string.IsNullOrEmpty(entry.id))
+                if (entry != null && !string.IsNullOrEmpty(entry.id)) {
                     byId[entry.id] = entry;
+                    if (entry.abilities != null)
+                        foreach (AbilityDefinition ability in entry.abilities)
+                            if (ability != null)
+                                abilitiesById[ability.id] = ability;
+                }
             }
         }
 
@@ -112,6 +173,10 @@ namespace HexCombat {
             }
 
             AbilityCatalogFile file = JsonUtility.FromJson<AbilityCatalogFile>(asset.text);
+            if (file == null || file.schemaVersion != 2) {
+                Debug.LogError("El catálogo requiere el esquema V2.");
+                return new AbilityCatalog(new AbilityCatalogFile());
+            }
             EffectLibrary.Bind(file);
             Prepare(file);
             return new AbilityCatalog(file);
@@ -122,6 +187,13 @@ namespace HexCombat {
                 return null;
             byId.TryGetValue(id, out ClassDefinition entry);
             return entry;
+        }
+
+        public AbilityDefinition FindAbility(string id) {
+            if (string.IsNullOrEmpty(id))
+                return null;
+            abilitiesById.TryGetValue(id, out AbilityDefinition ability);
+            return ability;
         }
 
         public string RootId(string classId) {
@@ -145,21 +217,9 @@ namespace HexCombat {
         }
 
         public bool HasControlArea(string classId) {
-            // En Civilization VI las unidades melé ejercen zona de control en las casillas adyacentes.
             Role role = RoleOf(classId);
-            if (role == Role.Tank || role == Role.Mdps)
-                return true;
-
             ClassDefinition node = Find(classId);
-            while (node != null) {
-                if (node.controlArea)
-                    return true;
-                if (string.IsNullOrEmpty(node.parentId))
-                    break;
-                node = Find(node.parentId);
-            }
-
-            return false;
+            return role == Role.Tank || (role == Role.Mdps && node != null && node.controlArea);
         }
 
         public int CombatLevelOf(string classId) {
@@ -275,103 +335,15 @@ namespace HexCombat {
 
             var replaced = new HashSet<string>();
             for (int i = 0; i < known.Count; i++) {
-                string target = ReplacementTarget(known[i], known);
-                if (!string.IsNullOrEmpty(target))
-                    replaced.Add(NormalizeName(target));
+                if (!string.IsNullOrEmpty(known[i].replaces))
+                    replaced.Add(known[i].replaces);
             }
 
-            known.RemoveAll(ability => replaced.Contains(NormalizeName(ability.name)));
+            known.RemoveAll(ability => replaced.Contains(ability.id));
             known.Sort((a, b) => a.level.CompareTo(b.level));
             return known;
         }
 
-        static string ReplacementTarget(AbilityDefinition ability, List<AbilityDefinition> known) {
-            string named = MatchAbilityName(ability.replaces, known);
-            if (named != null)
-                return named;
-
-            named = MatchAbilityName(DescriptionReplacement(ability.description), known);
-            if (named != null)
-                return named;
-
-            string numberedBase = NumberedBase(ability.name);
-            if (numberedBase == null)
-                return null;
-
-            AbilityDefinition best = null;
-            string baseName = NormalizeName(numberedBase);
-            for (int i = 0; i < known.Count; i++) {
-                AbilityDefinition candidate = known[i];
-                if (candidate == ability || candidate.level >= ability.level)
-                    continue;
-                string candidateBase = NumberedBase(candidate.name) ?? candidate.name;
-                if (NormalizeName(candidateBase) != baseName)
-                    continue;
-                if (best == null || candidate.level > best.level)
-                    best = candidate;
-            }
-
-            return best != null ? best.name : null;
-        }
-
-        static string MatchAbilityName(string text, List<AbilityDefinition> known) {
-            string wanted = NormalizeName(text);
-            if (wanted.Length == 0)
-                return null;
-
-            for (int i = 0; i < known.Count; i++) {
-                if (NormalizeName(known[i].name) == wanted)
-                    return known[i].name;
-            }
-
-            return null;
-        }
-
-        static string DescriptionReplacement(string description) {
-            if (string.IsNullOrEmpty(description))
-                return null;
-
-            string lower = description.ToLowerInvariant();
-            int index = lower.IndexOf("reemplaza");
-            if (index < 0)
-                return null;
-
-            string tail = description.Substring(index + "reemplaza".Length).Trim();
-            int cut = tail.IndexOf('.');
-            if (cut >= 0)
-                tail = tail.Substring(0, cut);
-            return tail.Trim();
-        }
-
-        static string NumberedBase(string name) {
-            if (string.IsNullOrEmpty(name))
-                return null;
-
-            string trimmed = name.Trim();
-            int split = trimmed.LastIndexOf(' ');
-            if (split <= 0 || split == trimmed.Length - 1)
-                return null;
-
-            string suffix = trimmed.Substring(split + 1);
-            for (int i = 0; i < suffix.Length; i++) {
-                if (!char.IsDigit(suffix[i]))
-                    return null;
-            }
-
-            return trimmed.Substring(0, split);
-        }
-
-        static string NormalizeName(string text) {
-            if (string.IsNullOrEmpty(text))
-                return "";
-
-            string lower = text.Trim().ToLowerInvariant();
-            return lower
-                .Replace("á", "a").Replace("é", "e").Replace("í", "i").Replace("ó", "o").Replace("ú", "u")
-                .Replace("ü", "u");
-        }
-
-        // Completa usos, limpieza, duración y trampas a partir del texto ya cargado.
         static void Prepare(AbilityCatalogFile file) {
             if (file == null || file.classes == null)
                 return;
@@ -388,36 +360,9 @@ namespace HexCombat {
         static void Prepare(AbilityDefinition ability) {
             if (ability == null)
                 return;
-
-            string text = ((ability.name ?? "") + " " + (ability.description ?? "")).ToLowerInvariant();
-            ability.placesTrap = ability.HasStatus("trap") && !ability.passive;
-            ability.trapArea = text.Contains("alrededor");
-            ability.trapTriggerRange = text.Contains("lejano") ? CombatRules.FarRange : CombatRules.CloseRange;
-            ability.untilSourceNextTurn = text.Contains("hasta tu siguiente turno");
-            ability.indefinite = !ability.untilSourceNextTurn && ability.duration <= 0 && text.Contains("mientras");
-            ability.cooldownStartsOnExpire = ability.indefinite && ability.cooldown > 0;
-            ability.cleanses = text.Contains("elimina") && text.Contains("efecto");
-            ability.cleanseSkipOffensive = text.Contains("no ofensiv");
-            ability.grantsInspiration = text.Contains("inspir");
-            ability.appliesBlessing = text.Contains("bendici") && text.Contains("salv");
-            ability.usesPerTurn = text.Contains("una vez por turno") ? 1 : 0;
-            ability.usesPerRound = text.Contains("una vez por ciclo") ? 1 : 0;
-            ability.usesPerCombat = text.Contains("solo se puede utilizar una vez") && ability.usesPerTurn == 0 && ability.usesPerRound == 0 ? 1 : 0;
-
-            if (ability.HasStatus("trap") && !ability.passive) {
-                ability.placesTrap = true;
-                ability.target = "tile";
-                if (ability.range <= 0)
-                    ability.range = CombatRules.CloseRange;
-            }
-
-            if (ability.cleanses) {
-                ability.target = "self";
-                ability.baseDamage = 0;
-                ability.baseHeal = 0;
-                ability.range = 0;
-                ability.spendsMovement = false;
-            }
+            if (ability.effects == null)
+                ability.effects = Array.Empty<AbilityEffectDefinition>();
+            Array.Sort(ability.effects, (a, b) => a.order.CompareTo(b.order));
         }
     }
 }

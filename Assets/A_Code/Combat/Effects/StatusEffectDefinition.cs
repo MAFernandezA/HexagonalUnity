@@ -23,14 +23,8 @@ namespace HexCombat {
         public bool blocksStrengthAndDexterity;
         public bool forcesTargetToSource;
         public bool instantExecute;
-        public bool improvesSavingThrows;
-        public bool grantsInspiration;
         public bool absorbsDamage;
         public bool dodgesNextHit;
-        public int damageReductionPercent;
-        public int outgoingDamagePercent;
-        // Porcentaje del daño recibido que vuelve a quien golpeó. Espinas y contragolpe lo usan.
-        public int reflectDamagePercent;
         public bool periodicDamage;
         public bool periodicHeal;
         public bool consumedOnTrigger;

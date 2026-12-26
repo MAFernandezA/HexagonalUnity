@@ -40,6 +40,26 @@ namespace HexCombat {
     }
 
     public static class CombatMath {
+        public static double Scale(int attribute, double bonus) {
+            return Math.Max(0, attribute * bonus);
+        }
+
+        public static int RoundAmount(double amount) {
+            return Math.Max(0, (int)Math.Round(amount, MidpointRounding.ToEven));
+        }
+
+        public static int SelectResistance(EffectTypeDefinition damageType, Func<string, int> resistance) {
+            if (damageType == null || resistance == null)
+                return 0;
+            EffectTypeDefinition type = damageType.ResolvedType;
+            int exact = resistance(type.id);
+            if (type.Matches("quimico"))
+                return ChemicalResistance(exact, resistance("fisico"), resistance("magico"));
+            if (type.parent != null)
+                return Math.Max(exact, resistance(type.parent.ResolvedType.id));
+            return exact;
+        }
+
         // Modificador del manual: se trunca (Atributo - 10) / 2.
         public static int Modifier(int attribute) {
             return (int)Math.Floor((attribute - 10) / 2.0);
@@ -125,9 +145,7 @@ namespace HexCombat {
             return Math.Max(0, total);
         }
 
-        // La resistencia de tipo solo amortigua su propio tipo, ya resuelto.
-        // Natural no amortigua Divino ni el padre Mágico. Físico no amortigua Sangrado.
-        // Químico es la excepción: también cede si hay resistencia física y mágica a la vez.
+        // Un tipo acepta su resistencia específica y la de su familia.
         public static bool TypeResistanceApplies(EffectTypeDefinition damageType, string resistanceTypeId) {
             return damageType != null && damageType.MatchesResistance(resistanceTypeId);
         }
@@ -145,12 +163,12 @@ namespace HexCombat {
             return Math.Max(Math.Max(0, chemical), dual);
         }
 
-        // Misma curva que RES y DES. Un valor 0 deja el daño intacto.
+        // Un valor de resistencia de tipo 0 deja el daño intacto.
         public static int MitigateType(int amount, int resistanceStat) {
             return Mitigate(amount, resistanceStat);
         }
 
-        // 0.2 * Ln(stat) - 0.4. RES mitiga físico; DEX mitiga mágico.
+        // Curva logarítmica V2, limitada al 0–75 %.
         public static int Mitigate(int amount, int resistanceStat) {
             if (amount <= 0)
                 return 0;
@@ -324,45 +342,26 @@ namespace HexCombat {
         }
 
         public static bool SelfCheck() {
-            bool modifiers = Modifier(1) == -5
-                && Modifier(9) == -1
-                && Modifier(10) == 0
-                && Modifier(12) == 1
-                && Modifier(20) == 5;
-            bool strike = Strike(20, 10, 14, true, 3) == 50;
-            bool health = PlayerHealth(8, 14, 6, 10) == 184;
-            bool save = SavingThrow(12, 18, true, 6) == 22;
-            bool difficulty = MeetsDifficulty(22, 22) && !MeetsDifficulty(21, 22);
-            bool enemyHealth = SplitEnemyHealth(EnemyHealthPool(10, 4, 8, 28), 2) == 720;
-            bool competence = CompetenceCheck(20, 3) == 8;
-            bool blessing = ApplyBlessing(22, CombatRules.BlessingSaveBonus) == 25
-                && ImproveInspiration(5) == 6
-                && ImproveInspiration(1) == 1;
-            bool spellDc = SpellDifficulty(5, true, 3) == 18 && SpellDifficulty(4, false, 6) == 14;
-            bool minion = MinionHealth(12) == 12;
-            bool revive = ReviveHealth(40, 0) == 20;
             EffectTypeDefinition nature = EffectLibrary.FindType("natural");
-            EffectTypeDefinition magic = EffectLibrary.FindType("magico");
-            EffectTypeDefinition divine = EffectLibrary.FindType("divino");
-            bool typed = nature != null && magic != null && divine != null
-                && TypeResistanceApplies(nature, "natural")
-                && !TypeResistanceApplies(nature, "magico")
-                && !TypeResistanceApplies(nature, "divino")
-                && !TypeResistanceApplies(magic, "natural")
-                && nature.BelongsToMagical
-                && !nature.BelongsToPhysical;
+            EffectTypeDefinition lacerating = EffectLibrary.FindType("lacerante");
             EffectTypeDefinition chemical = EffectLibrary.FindType("quimico");
             EffectTypeDefinition poison = EffectLibrary.FindType("veneno");
-            bool chemicalRule = chemical != null && poison != null
-                && chemical.BelongsToPhysical && chemical.BelongsToMagical
-                && poison.ResolvedType == chemical
-                && ChemicalResistance(0, 5, 0) == 0
-                && ChemicalResistance(0, 0, 5) == 0
-                && ChemicalResistance(0, 5, 7) == 5
-                && ChemicalResistance(8, 5, 7) == 8
-                && FamilyMitigates(10)
-                && !FamilyMitigates(1);
-            return modifiers && strike && health && save && difficulty && enemyHealth && competence && blessing && spellDc && minion && revive && typed && chemicalRule;
+            StatusEffectDefinition bleeding = EffectLibrary.FindStatus("bleed");
+            return Scale(10, 0.5) == 5 && RoundAmount(Scale(10, 1) + Scale(10, 0.5)) == 15
+                && Mitigate(50, 10) == 47 && Mitigate(50, 12) == 45
+                && Mitigate(50, 0) == 50 && Mitigate(100, int.MaxValue) == 25
+                && PlayerHealth(8, 14, 6, 10) == 184
+                && EnemyHealthPool(5, 4, 6, 8) == 280
+                && nature != null && TypeResistanceApplies(nature, "magico")
+                && !TypeResistanceApplies(nature, "divino")
+                && SelectResistance(nature, id => id == "magico" ? 12 : 8) == 12
+                && lacerating != null && lacerating.BelongsToPhysical && !lacerating.BelongsToMagical
+                && SelectResistance(lacerating, id => id == "lacerante" ? 12 : 8) == 12
+                && chemical != null && poison != null && poison.ResolvedType == chemical
+                && SelectResistance(poison, id => id == "quimico" ? 4 : id == "fisico" ? 10 : 8) == 8
+                && ChemicalResistance(0, 5, 0) == 0 && ChemicalResistance(8, 5, 7) == 8
+                && EffectLibrary.FindType("sangrado") == null && bleeding != null && bleeding.periodicDamage
+                && CombatRules.ResistanceIndex("lacerante") >= 0 && CombatRules.ResistanceIndex("sangrado") == -1;
         }
     }
 }

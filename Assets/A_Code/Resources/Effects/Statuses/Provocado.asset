@@ -18,7 +18,7 @@ MonoBehaviour:
   - taunt
   - provocar
   - provocado
-  description: Debe dirigir su siguiente facultad contra quien lo provocó.
+  description: Cada paso debe acercarse al provocador. Una acción ofensiva con PA debe incluirlo.
   polarity: 0
   offensive: 1
   refreshOnReapply: 1
@@ -29,12 +29,8 @@ MonoBehaviour:
   blocksStrengthAndDexterity: 0
   forcesTargetToSource: 1
   instantExecute: 0
-  improvesSavingThrows: 0
-  grantsInspiration: 0
   absorbsDamage: 0
   dodgesNextHit: 0
   periodicDamage: 0
   periodicHeal: 0
   consumedOnTrigger: 0
-  damageReductionPercent: 0
-  outgoingDamagePercent: 0

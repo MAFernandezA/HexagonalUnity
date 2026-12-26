@@ -15,7 +15,7 @@ MonoBehaviour:
   id: veneno
   displayName: Veneno
   aliases: []
-  description: Se trata siempre como Químico, salvo que una habilidad diga lo contrario.
+  description: Se trata como Químico a efectos de resistencia.
   family: {fileID: 11400000, guid: 2b91446a9db2411e9a460bd20b9f453b, type: 2}
   countsAs: {fileID: 11400000, guid: b031ade35ac74b098c372b1552836bd3, type: 2}
   parent: {fileID: 0}
@@ -24,5 +24,3 @@ MonoBehaviour:
   borderColor: {r: 0.84, g: 0.7, b: 0.1, a: 1}
   passive: 0
   blockedBySilence: 0
-  appliesBleed: 0
-  appliesPoison: 1

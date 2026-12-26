@@ -28,12 +28,8 @@ MonoBehaviour:
   blocksStrengthAndDexterity: 0
   forcesTargetToSource: 0
   instantExecute: 0
-  improvesSavingThrows: 0
-  grantsInspiration: 1
   absorbsDamage: 0
   dodgesNextHit: 0
   periodicDamage: 0
   periodicHeal: 0
   consumedOnTrigger: 0
-  damageReductionPercent: 0
-  outgoingDamagePercent: 0

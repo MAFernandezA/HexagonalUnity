@@ -1,52 +1,91 @@
+using System;
+using UnityEngine;
+
 namespace HexCombat {
+    // Ordinary actions, movement and enemy-block defensive actions are independent.
     public class MovementPoints {
-        public int Max;
-        public int Current;
-        public int WalkLeft;
-        public bool AbilityLocked;
+        public int MovePoints { get; private set; }
+        public int ActionPoints { get; private set; }
+        public int DefensivePoints { get; private set; }
+        public bool AbilityLocked { get; private set; }
+        int reactionMovement;
 
-        // PM es lo que queda para caminar. PA queda en 1 mientras la ficha todavía puede actuar.
-        public int MovePoints {
-            get { return WalkLeft; }
-        }
-
-        public int ActionPoints {
-            get { return Current > 0 ? CombatRules.AbilityReserve : 0; }
-        }
-
-        public void Reset(int points, int walkPoints) {
-            Max = points;
-            Current = points;
-            WalkLeft = walkPoints;
+        public void BeginTurn(int movement, int actions = CombatRules.AbilityReserve) {
+            MovePoints = Math.Max(0, movement);
+            ActionPoints = Math.Max(0, actions);
             AbilityLocked = false;
+            reactionMovement = 0;
+        }
+
+        public void BeginEnemyBlock(bool canDefend) {
+            DefensivePoints = canDefend ? 1 : 0;
         }
 
         public bool CanWalk() {
-            return !AbilityLocked && WalkLeft > 0 && Current > CombatRules.AbilityReserve;
+            return MovePoints > 0 && (!AbilityLocked || reactionMovement > 0);
         }
 
-        public void Apply(int pointsAfter, bool abilityLocked) {
-            int spent = Current - pointsAfter;
-            Current = pointsAfter < 0 ? 0 : pointsAfter;
-            WalkLeft -= spent;
-            if (WalkLeft < 0)
-                WalkLeft = 0;
-            if (abilityLocked) {
-                AbilityLocked = true;
-                WalkLeft = 0;
-            }
+        public bool CanSpendMove(int cost) {
+            return cost > 0 && CanWalk() && cost <= MovePoints
+                && (!AbilityLocked || cost <= reactionMovement);
         }
 
-        public void SpendAll() {
-            Current = 0;
-            WalkLeft = 0;
-            AbilityLocked = false;
+        public bool SpendMove(int cost) {
+            if (!CanSpendMove(cost))
+                return false;
+            MovePoints -= cost;
+            reactionMovement = Math.Max(0, reactionMovement - cost);
+            return true;
+        }
+
+        public bool SpendAction(int cost) {
+            if (cost < 0 || cost > ActionPoints)
+                return false;
+            ActionPoints -= cost;
+            if (cost > 0)
+                CloseMovement();
+            return true;
+        }
+
+        public bool SpendDefense() {
+            if (DefensivePoints <= 0)
+                return false;
+            DefensivePoints--;
+            return true;
+        }
+
+        public void CloseMovement() {
+            MovePoints = 0;
+            reactionMovement = 0;
+            AbilityLocked = true;
+        }
+
+        public void GrantMovement(int amount, bool allowAfterAction = false) {
+            if (amount <= 0)
+                return;
+            if (AbilityLocked && !allowAfterAction)
+                return;
+            MovePoints += amount;
+            if (allowAfterAction)
+                reactionMovement += amount;
+        }
+
+        public void ReduceMovement(int amount) {
+            MovePoints = Math.Max(0, MovePoints - Math.Max(0, amount));
+            reactionMovement = Math.Min(MovePoints, reactionMovement);
+        }
+
+        public void EndTurn() {
+            ActionPoints = 0;
+            CloseMovement();
         }
     }
 
     public struct MoveChoice {
-        public UnityEngine.Vector3Int Cell;
-        public int PointsAfter;
+        public Vector3Int Cell;
+        public Vector3Int[] Path;
+        public int Cost;
         public bool AbilityLocked;
+        public bool Shortcut;
     }
 }

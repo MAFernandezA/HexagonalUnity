@@ -108,6 +108,23 @@ namespace HexCombat {
             if (file == null || file.classes == null)
                 return;
 
+            EnsureLoaded();
+            if (file.states != null) {
+                foreach (StateDesignDefinition design in file.states) {
+                    if (design == null || string.IsNullOrEmpty(design.id) || FindStatus(design.id) != null)
+                        continue;
+                    // Definition data exists independently of a particular skill.
+                    // Specific behavior is supplied by the ordered effect that applies it.
+                    var definition = ScriptableObject.CreateInstance<StatusEffectDefinition>();
+                    definition.id = design.id;
+                    definition.displayName = design.displayName;
+                    definition.description = design.description;
+                    definition.offensive = design.offensive;
+                    definition.polarity = design.polarity == "Negativo" ? EffectPolarity.Negative
+                        : design.polarity == "Positivo" ? EffectPolarity.Positive : EffectPolarity.Neutral;
+                    statuses.Add(definition);
+                }
+            }
             for (int i = 0; i < file.classes.Length; i++) {
                 ClassDefinition entry = file.classes[i];
                 if (entry == null || entry.abilities == null)

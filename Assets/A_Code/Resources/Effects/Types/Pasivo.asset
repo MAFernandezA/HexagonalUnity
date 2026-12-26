@@ -24,5 +24,3 @@ MonoBehaviour:
   borderColor: {r: 0.38, g: 0.38, b: 0.42, a: 1}
   passive: 1
   blockedBySilence: 0
-  appliesBleed: 0
-  appliesPoison: 0

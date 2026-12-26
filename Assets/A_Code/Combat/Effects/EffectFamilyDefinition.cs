@@ -6,7 +6,5 @@ namespace HexCombat {
         public string id;
         public string displayName;
         [TextArea] public string description;
-        public bool usesMitigation;
-        public AttributeId mitigationAttribute;
     }
 }

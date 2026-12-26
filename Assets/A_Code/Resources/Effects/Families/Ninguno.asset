@@ -15,5 +15,3 @@ MonoBehaviour:
   id: none
   displayName: Ninguno
   description: Pasivas y efectos sin familia de daño.
-  usesMitigation: 0
-  mitigationAttribute: 0

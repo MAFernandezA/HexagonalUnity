@@ -28,17 +28,13 @@ namespace HexCombat {
         HP
     }
 
-    // Reglas vigentes: glosario HexCombat y Seguimiento (2 dic 2026).
-    // El manual aporta las fórmulas. Las habilidades tiran d20 y, si hay competencia, 1dN.
+    // Reglas V2. Las constantes de dados se reservan para las fórmulas históricas.
     public static class CombatRules {
-        public const int MovementPerTurn = 3;
-        // De los 3 PM de base, 2 sirven para cambiar de casilla y 1 queda reservado a la habilidad.
         public const int WalkPerTurn = 2;
         public const int AbilityReserve = 1;
         public const int CloseRange = 1;
         public const int FarRange = 2;
         public const int MaxPlayerPieces = 5;
-        public const int BaseSkillPower = 8;
         public const int AverageDie = 6;
         public const int MaxDie = 10;
         // Dado de competencia del ejemplo de combate del manual.
@@ -60,16 +56,17 @@ namespace HexCombat {
         public const int CriticalSuccessMultiplier = 2;
         // Duración centinela: el estado dura hasta que se limpia o se cumple su condición.
         public const int IndefiniteDuration = -1;
+        public const int EventDuration = -2;
         // Vida mínima de un esbirro si la habilidad de invocación todavía no fija un valor.
         public const int MinimumMinionHealth = 1;
         // Resistencias de tipo. 0 significa que ese tipo no se amortigua.
         // El valor usa la misma fórmula logarítmica que RES y DES hasta que diseño fije otra.
         public static readonly string[] ResistanceTypeIds = {
-            "fisico", "sangrado", "gelido", "fuego", "quimico",
+            "fisico", "lacerante", "gelido", "fuego", "quimico",
             "magico", "psicologico", "divino", "natural"
         };
         public static readonly string[] ResistanceTypeNames = {
-            "Fís", "San", "Gél", "Fue", "Quí",
+            "Fís", "Lac", "Gél", "Fue", "Quí",
             "Mág", "Psi", "Div", "Nat"
         };
         public static readonly int[] ResistanceSteps = { 0, 3, 5, 7, 8, 9 };
@@ -106,6 +103,22 @@ namespace HexCombat {
                 case Role.Rdps: return 3;
                 default: return 0;
             }
+        }
+
+        public static int RoleOrder(Role role) {
+            switch (role) {
+                case Role.Bard: return 0;
+                case Role.Tank: return 1;
+                case Role.Mdps: return 2;
+                case Role.Rdps: return 3;
+                default: return 4;
+            }
+        }
+
+        public static AttributeId AttributeFor(string attribute, EffectTypeDefinition type) {
+            if (!string.IsNullOrEmpty(attribute))
+                return ParseAttribute(attribute);
+            return type != null && type.BelongsToMagical ? AttributeId.INT : AttributeId.STR;
         }
 
         public static bool IsDamageRole(Role role) {

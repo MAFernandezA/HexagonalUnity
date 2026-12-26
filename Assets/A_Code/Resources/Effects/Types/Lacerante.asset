@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: faeaaf236b5544ed8674d74bab542b11, type: 3}
-  m_Name: Sangrado
+  m_Name: Lacerante
   m_EditorClassIdentifier: 
-  id: sangrado
-  displayName: Sangrado
+  id: lacerante
+  displayName: Lacerante
   aliases: []
-  description: Derivado físico. Cortes y heridas que pueden dejar daño periódico.
+  description: Derivado físico. Daño de cortes y heridas.
   family: {fileID: 11400000, guid: 0c576af841b1418ea427a3830e410977, type: 2}
   countsAs: {fileID: 0}
   parent: {fileID: 11400000, guid: 845c0565cd9d41e89d29fcea7cb0fd85, type: 2}
@@ -24,5 +24,3 @@ MonoBehaviour:
   borderColor: {r: 0.74, g: 0.24, b: 0.24, a: 1}
   passive: 0
   blockedBySilence: 0
-  appliesBleed: 1
-  appliesPoison: 0

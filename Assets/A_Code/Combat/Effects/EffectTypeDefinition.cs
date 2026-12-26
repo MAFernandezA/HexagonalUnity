@@ -10,7 +10,7 @@ namespace HexCombat {
         public EffectFamilyDefinition family;
         // Veneno se trata como Químico. Los derivados usan parent, no este campo.
         public EffectTypeDefinition countsAs;
-        // Padre del tipo. Sangrado, Gélido y Fuego apuntan a Físico.
+        // Padre del tipo. Lacerante, Gélido y Fuego apuntan a Físico.
         public EffectTypeDefinition parent;
         // Segundo padre. Solo Químico lo usa, porque cuenta como Físico y como Mágico.
         public EffectTypeDefinition secondParent;
@@ -18,8 +18,6 @@ namespace HexCombat {
         public Color borderColor = Color.gray;
         public bool passive;
         public bool blockedBySilence;
-        public bool appliesBleed;
-        public bool appliesPoison;
 
         // Tipo con el que se resuelve el daño. Veneno termina en Químico.
         public EffectTypeDefinition ResolvedType {
@@ -54,7 +52,7 @@ namespace HexCombat {
             }
         }
 
-        // La familia se hereda. Un derivado físico sigue siendo daño físico para RES.
+        // La familia se hereda. Un derivado físico conserva su familia de resistencia.
         public bool BelongsToPhysical {
             get { return BelongsTo("fisico") || FamilyId == "physical"; }
         }
@@ -70,14 +68,13 @@ namespace HexCombat {
             }
         }
 
-        // La resistencia de tipo solo coincide con el tipo exacto, ya resuelto.
-        // Sangrado no usa la resistencia de Físico, y Natural no usa la de Mágico.
-        // Químico es la excepción y se resuelve en Combatant.ResistanceAgainst.
+        // La resistencia exacta o la de los padres pueden contribuir. La
+        // elección de una sola resistencia se realiza en CombatMath.
         public bool MatchesResistance(string resistanceTypeId) {
             if (string.IsNullOrEmpty(resistanceTypeId))
                 return false;
             EffectTypeDefinition resolved = ResolvedType;
-            return resolved.Matches(resistanceTypeId);
+            return resolved.BelongsTo(resistanceTypeId);
         }
 
         public bool BelongsTo(string typeId) {

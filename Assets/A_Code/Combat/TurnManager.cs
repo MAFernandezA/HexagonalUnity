@@ -3,162 +3,160 @@ using System.Collections.Generic;
 
 namespace HexCombat {
     public class TurnManager {
-        public int Round = 1;
-        public TeamId ActiveTeam;
-        public Combatant Active;
+        public int Round { get; private set; } = 1;
+        public TeamId ActiveTeam { get; private set; }
+        public Combatant Active { get; private set; }
+        public event Action<int> RoundStarted;
+        public event Action<TeamId> BlockStarted;
+        public event Action<TeamId> BlockEnded;
+        public event Action<Combatant> PieceTurnScheduled;
         public event Action<Combatant> PieceTurnStarted;
         public event Action<Combatant> PieceTurnSkipped;
+        public event Action<Combatant> PieceTurnEnded;
 
-        readonly List<Combatant> roster = new List<Combatant>();
+        List<Combatant> roster = new List<Combatant>();
         readonly List<Combatant> queue = new List<Combatant>();
         int index;
+        bool starting;
+        bool stopped;
         TeamId startingTeam = TeamId.Team1;
 
-        public IReadOnlyList<Combatant> Roster {
-            get { return roster; }
-        }
-
-        public IReadOnlyList<Combatant> Queue {
-            get { return queue; }
-        }
+        public IReadOnlyList<Combatant> Roster => roster;
+        public IReadOnlyList<Combatant> Queue => queue;
 
         public void StartBattle(List<Combatant> fighters, TeamId firstTeam) {
-            roster.Clear();
-            roster.AddRange(fighters);
+            roster = fighters;
+            stopped = false;
             Round = 1;
             startingTeam = firstTeam;
+            StartRound();
             BeginTeam(firstTeam);
         }
 
-        public void EndPieceTurn() {
-            if (Active != null)
-                Active.EndTurn();
-            index += 1;
-            ActivateCurrent();
-        }
-
-        public bool CanTankTakeEarlierTurn() {
-            Combatant tank = LaterTank();
-            return Active != null
-                && tank != null
-                && CombatRules.IsDamageRole(Active.CombatRole)
-                && Active.Movement.Current == Active.Movement.Max
-                && !Active.Movement.AbilityLocked;
-        }
-
-        public void TankTakesEarlierTurn() {
-            if (!CanTankTakeEarlierTurn())
-                return;
-
-            Combatant damage = Active;
-            Combatant tank = LaterTank();
-            int damageIndex = index;
-            int tankIndex = queue.IndexOf(tank);
-            queue[damageIndex] = tank;
-            queue[tankIndex] = damage;
-            damage.Movement.SpendAll();
-            damage.HasActed = false;
-            Active = tank;
-            if (tank.BeginTurn())
-                PieceTurnStarted?.Invoke(tank);
-        }
-
-        Combatant LaterTank() {
-            for (int i = index + 1; i < queue.Count; i++) {
-                Combatant candidate = queue[i];
-                if (candidate.IsAlive && !candidate.HasActed && candidate.CombatRole == Role.Tank)
-                    return candidate;
-            }
-
-            return null;
+        void StartRound() {
+            foreach (Combatant fighter in roster)
+                fighter.BeginRound(Round);
+            RoundStarted?.Invoke(Round);
         }
 
         void BeginTeam(TeamId team) {
             ActiveTeam = team;
-            queue.Clear();
-            for (int i = 0; i < roster.Count; i++) {
-                Combatant fighter = roster[i];
-                if (fighter.IsAlive && fighter.Team == team)
-                    queue.Add(fighter);
-            }
+            foreach (Combatant fighter in roster)
+                fighter.Movement.BeginEnemyBlock(fighter.IsAlive && fighter.Team != team && fighter.CombatRole == Role.Tank);
 
-            RollTeamInitiative();
-            queue.Sort(CompareInitiative);
+            queue.Clear();
+            var ordered = new List<Combatant>();
+            foreach (Combatant fighter in roster)
+                if (fighter.IsAlive && !fighter.HasActed && fighter.Team == team)
+                    ordered.Add(fighter);
+            ordered.Sort(CompareOrder);
+            foreach (Combatant fighter in ordered) {
+                if (fighter.TurnOwner == null || !ordered.Contains(fighter.TurnOwner))
+                    AddTree(fighter, ordered);
+            }
+            foreach (Combatant fighter in ordered)
+                AddTree(fighter, ordered);
             index = 0;
+            BlockStarted?.Invoke(team);
             ActivateCurrent();
         }
 
-        // Cada bloque de equipo tira 1d6 + rol. Si hay empate, se repite la tirada.
-        void RollTeamInitiative() {
-            for (int i = 0; i < queue.Count; i++)
-                queue[i].RollInitiative();
-
-            for (int attempt = 0; attempt < 8; attempt++) {
-                bool tied = false;
-                for (int i = 0; i < queue.Count; i++) {
-                    if (!HasTie(queue[i]))
-                        continue;
-                    queue[i].RollInitiative();
-                    tied = true;
-                }
-
-                if (!tied)
-                    return;
-            }
+        void AddTree(Combatant fighter, List<Combatant> ordered) {
+            if (queue.Contains(fighter))
+                return;
+            queue.Add(fighter);
+            foreach (Combatant follower in ordered)
+                if (follower.TurnOwner == fighter)
+                    AddTree(follower, ordered);
         }
 
-        bool HasTie(Combatant fighter) {
-            int matches = 0;
-            for (int i = 0; i < queue.Count; i++) {
-                if (queue[i].InitiativeScore == fighter.InitiativeScore)
-                    matches += 1;
+        // New followers join immediately after their owner in the current block.
+        public void QueueFollower(Combatant follower) {
+            if (follower == null || follower.HasActed || follower.Team != ActiveTeam || follower.TurnOwner == null)
+                return;
+            int ownerIndex = queue.IndexOf(follower.TurnOwner);
+            if (ownerIndex < index)
+                return;
+            int oldIndex = queue.IndexOf(follower);
+            if (oldIndex >= 0) {
+                if (oldIndex <= index)
+                    return;
+                queue.RemoveAt(oldIndex);
+                ownerIndex = queue.IndexOf(follower.TurnOwner);
             }
-
-            return matches > 1;
+            int at = ownerIndex + 1;
+            while (at < queue.Count && queue[at] != null && queue[at].TurnOwner == follower.TurnOwner)
+                at++;
+            queue.Insert(at, follower);
         }
 
         void ActivateCurrent() {
-            while (index < queue.Count && !queue[index].IsAlive)
-                index += 1;
-
+            if (stopped)
+                return;
+            while (index < queue.Count && (queue[index] == null || !queue[index].IsAlive || queue[index].HasActed || queue[index].Team != ActiveTeam))
+                index++;
             if (index >= queue.Count) {
-                TeamId next = ActiveTeam == TeamId.Team1 ? TeamId.Team2 : TeamId.Team1;
+                BlockEnded?.Invoke(ActiveTeam);
                 if (CountLiving(TeamId.Team1) == 0 || CountLiving(TeamId.Team2) == 0) {
                     Active = null;
                     return;
                 }
-
-                if (next == startingTeam)
-                    Round += 1;
+                TeamId next = ActiveTeam == TeamId.Team1 ? TeamId.Team2 : TeamId.Team1;
+                if (next == startingTeam) {
+                    Round++;
+                    StartRound();
+                }
                 BeginTeam(next);
                 return;
             }
-
             Active = queue[index];
-            if (!Active.BeginTurn()) {
-                PieceTurnSkipped?.Invoke(Active);
+            starting = true;
+            Active.BeginTurn();
+            PieceTurnScheduled?.Invoke(Active);
+        }
+
+        // Start-of-turn effects are resolved asynchronously by the session.
+        public void CompleteTurnStart(Combatant actor) {
+            if (!starting || Active != actor)
+                return;
+            starting = false;
+            if (!actor.CanAct()) {
+                PieceTurnSkipped?.Invoke(actor);
                 EndPieceTurn();
                 return;
             }
+            PieceTurnStarted?.Invoke(actor);
+        }
 
-            PieceTurnStarted?.Invoke(Active);
+        public void EndPieceTurn() {
+            if (stopped || starting || index >= queue.Count)
+                return;
+            if (Active != null) {
+                Combatant ended = Active;
+                ended.EndTurn();
+                PieceTurnEnded?.Invoke(ended);
+            }
+            index++;
+            ActivateCurrent();
+        }
+
+        public void Stop() {
+            stopped = true;
+            starting = false;
+            Active = null;
         }
 
         public int CountLiving(TeamId team) {
             int count = 0;
-            for (int i = 0; i < roster.Count; i++) {
-                if (roster[i].IsAlive && roster[i].Team == team)
-                    count += 1;
-            }
-
+            foreach (Combatant fighter in roster)
+                if (fighter.IsAlive && fighter.Team == team)
+                    count++;
             return count;
         }
 
-        static int CompareInitiative(Combatant a, Combatant b) {
-            int byScore = b.Initiative.CompareTo(a.Initiative);
-            if (byScore != 0)
-                return byScore;
-            return string.Compare(a.DisplayName, b.DisplayName, StringComparison.Ordinal);
+        public int CompareOrder(Combatant a, Combatant b) {
+            int byRole = CombatRules.RoleOrder(a.CombatRole).CompareTo(CombatRules.RoleOrder(b.CombatRole));
+            return byRole != 0 ? byRole : roster.IndexOf(a).CompareTo(roster.IndexOf(b));
         }
     }
 }
