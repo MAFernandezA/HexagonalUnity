@@ -10,6 +10,7 @@
 
 - El [GDD](Docs/V2/GDD_v2.docx) fija las reglas comunes. El [SRS](Docs/V2/SRS_v2.docx) define los requisitos y su trazabilidad. El [SDS](Docs/V2/SDS_v2.docx) cubre la presentación y los requisitos no funcionales.
 - El [Excel de habilidades](Docs/V2/Habilidades_v3.xlsx) es la fuente de las fichas. Usa la hoja Clases para la identidad de cada rama y vincula habilidades, efectos, estados y modificaciones por ID. [Mecánicas de clases](Docs/V2/Mecanicas_Clases_v2.docx) contiene propuestas que deben confirmarse antes de convertirlas en reglas.
+- Usa [Temporal diseño habilidades](Docs/V2/Temporal_diseno_habilidades.md) para propuestas de fichas en revisión. Al aprobarlas, incorpora las fichas y sus referencias al Excel, registra las decisiones abiertas en Notas y planes y retira del temporal los datos ya trasladados.
 - Resuelve discrepancias con las decisiones explícitas más recientes del usuario y actualiza las fuentes afectadas. Si falta una decisión de diseño, registra la contradicción y consulta al usuario. Mantén inhabilitadas las fichas incompletas hasta que se definan sus datos y puedan validarse.
 - Distingue Lacerante, tipo de daño físico, de Sangrado, estado periódico explícito. Usa los IDs para preservar referencias al renombrar fichas o efectos.
 
