@@ -1,0 +1,60 @@
+HexCombat | VBC2 | e721942 | 2026-12-30 | Tools/verify_combat.ps1
+OK matemática, jerarquía real de assets, Lacerante/estado Sangrado
+OK catálogo 111 IDs, 188 efectos, 40 estados
+OK 26 fichas definidas pasan validación; 85 pendientes bloqueadas
+OK padres migrados
+OK herencia y traslado de niveles
+OK control según ficha
+OK PM y preparación 0 PA
+OK PA cierra movimiento
+OK Amago reabre exactamente un PM
+OK PA defensivo independiente
+OK Punición Cerca INT10 =15
+OK Punición Lejos INT10 =10
+OK Punición zona propia =15
+OK fuera de alcance
+OK Lacerante instantáneo no aplica Sangrado
+OK Rasgar impacto y DoT
+OK periódico al inicio
+OK duración al final
+OK renovación de control
+OK separación de periódicos de habilidades distintas
+OK Combo preparación sin PA
+OK consumo por evento y dos impactos
+OK enfriamiento primer turno completo
+OK enfriamiento segundo turno completo
+OK disponible después de dos turnos
+OK atajo recorre ruta válida
+OK control impide atajo inalcanzable caminando
+OK control solo caminando
+OK provocado exige acercarse en cada paso
+OK trampa sin armar y oculta
+OK trampa inactiva hasta cierre bloque
+OK activa al cruzar y aturde un turno
+OK aturdimiento vence incluso perdiendo turno
+OK uso gratuito de Regalo del Bosque
+OK siguiente Toque consume PA
+OK ventana de defensa antes de confirmar derrota
+OK reversión de daño letal con PA defensivo
+OK confirmación de derrota y restauración
+OK ventana Amago
+OK Amago 1 PM tras PA
+OK Amago ronda posterior 1
+OK Amago ronda posterior 2
+OK Amago disponible tras dos rondas
+OK orden fijo
+OK inicio bloque enemigo y PA defensivo
+OK nueva ronda tras dos bloques
+OK esbirro adicional tras invocador y perfil propio
+OK embelesamiento cambia equipo y dueño de turno
+OK devuelve equipo original
+OK derrota simultánea empatada: pierde atacante
+OK derrota simultánea: cuenta daño mitigado, incluso exceso de vida
+OK sin victoria hasta confirmación
+OK Maestro Trampero arma inmediatamente y permite alcance largo
+OK trampa de área afecta solo enemigos
+OK estado de trampa de área solo a enemigos
+OK distancia exacta: objetivo propio requiere alcance 0 o permiso explícito
+OK Parálisis impide caminar
+OK embelesamiento no concede segundo turno en la ronda
+PASSED 58
