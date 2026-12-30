@@ -18,7 +18,9 @@ Reglas en [GDD §5](GDD_v2.docx) y [SRS §7.3, RF-20–22](SRS_v2.docx). El [dia
 
 ## Bono y Bono del efecto
 
-En [Habilidades v3](Habilidades_v3.xlsx), las seis hojas de clase y la plantilla `Estructura` siguen el orden de `Bandido`. **Atributo (F)** indica qué valor se lee, **Efecto (G)** y la descripción indican qué se calcula, **Bono (H)** establece la escala y **Bono del efecto (%) (I)** modifica el daño cuando se cumple la condición descrita. No se suman H e I.
+En [Habilidades v3](Habilidades_v3.xlsx), **Atributo (F)** indica qué valor se lee y **Bono (H)** establece la escala. **Efecto (G)** y **Descripción (D)** indican qué se calcula. **Bono del efecto (%) (I)** se aplica a la magnitud indicada por la habilidad, como daño, sanación o protección. H e I se calculan por separado.
+
+Edita los valores de origen para actualizar la descripción. Una escala se muestra como `INT × 10 %`, una cantidad fija como `2 PM` y un cambio relativo como `15 % más de daño`. Sed de Sangre (D17) suma puntos porcentuales al robo de vida. Con un 25 % inicial y un 10 % en I, el resultado es 35 %. Las escalas secundarias se consultan por ID en `Efectos de habilidades`. Los umbrales y límites adicionales están en `Estructura`, desde la fila 77.
 
 - **Tirria (A31).** `DEX × 75 %` concede INT adicional. Con 100 DEX se ganan 75 INT, que se suman a la INT previa. Las habilidades pasan a escalar con INT. Solo contra el último enemigo que causó daño directo, el daño se multiplica por `1,20`. Un golpe de 100 pasa a 120 contra él y sigue en 100 contra otro enemigo.
 - **Viales de veneno (A30).** El golpe químico se calcula por objetivo: `INT × 2 × (1 + 0,05 × n)`, donde `n` es el número de efectos de estado activos en ese objetivo. Cuenta también el Veneno que aplica el propio vial. Con 100 INT, un enemigo sin estados previos recibe 210 antes de mitigar. Se eligen al azar hasta cinco enemigos distintos dentro de radio 2 del lanzador. Cada pulso de Veneno inflige INT × 2 durante tres turnos de la ficha afectada.
@@ -31,7 +33,7 @@ En [Habilidades v3](Habilidades_v3.xlsx), las seis hojas de clase y la plantilla
 
 ## Revisión de fichas y trampas · 27 de diciembre de 2026
 
-- [x] Diseño de trampas. Se arman por defecto al comienzo del siguiente turno del dueño. Maestro Trampero conserva el armado inmediato. Duración mide los efectos tras activarse, en el orden de sus componentes. Una secuencia (0,2) significa un efecto instantáneo seguido de otro de 2 turnos.
+- [x] Diseño de trampas. Se arman por defecto al comienzo del siguiente turno del dueño. Maestro Trampero conserva el armado inmediato. Duración mide solo la persistencia tras la activación. El daño instantáneo se declara en la descripción.
 - [x] Retirar Usos y Restricción de las hojas de clase y de Estructura. Las descripciones de las fichas se conservan. El usuario incorporará a mano los límites y condiciones que sean excepcionales.
 - [x] Añadir Bono del efecto (%) a las fichas. El orden de columnas y los ejemplos vigentes de A30 y A31 se describen en [Bono y Bono del efecto](#bono-y-bono-del-efecto).
 - [x] Registrar el nuevo diseño de Esquivar (A3) y Amago (A4) y sincronizar sus filas de efectos. Esquivar consume su protección en el evento de la ficha y a partir de entonces comienza el enfriamiento. Amago concede 1 PM o 1 PA a elección.
@@ -152,6 +154,14 @@ Mecánicas de clases v2 identifica las 111 habilidades escritas por su ID del Ex
 - Precisar el redondeo del modificador de exploración antes de recuperar las tiradas. El código utiliza Math.Floor y el GDD habla de truncamiento. El cálculo de combate V2 prescinde de ese modificador.
 
 ## Orden de trabajo V2
+
+### Duración única · 30 de diciembre de 2026
+
+Se retira la notación de duraciones por componentes. La descripción declara el daño instantáneo. Duración (J) admite 0 si nada persiste, un número de turnos, Por evento o Indefinida. En las pasivas L30 y S21 se muestra la duración del efecto temporal. La parte permanente conserva su propia fila en Efectos de habilidades. Prolongar un estado existente es una modificación instantánea (H13), cuya magnitud se edita en H13.02. El importador deberá leer J como valor único y distinguir el daño inmediato mediante los efectos por ID.
+
+### Descripciones calculadas · 30 de diciembre de 2026
+
+Las 175 fichas usan fórmulas en D. Se verificó el recálculo en LibreOffice y se probaron cambios de atributo, bonos y duración en copias de A30, A31, D17 y L9. Se comprobó la correspondencia de las 125 modificaciones con sus efectos. El exportador sigue rechazando los encabezados actuales de Bandido. El siguiente paso es migrarlo y validar la lectura de los valores calculados antes de regenerar el catálogo de Unity.
 
 El [flujo de datos](Diagramas/c4-contenedores.png) muestra qué se genera fuera de Unity. En la partida, `CombatSession` coordina los módulos que se revisan en las fases siguientes.
 
@@ -298,7 +308,7 @@ El prototipo lee [ability_catalog.json](../../Assets/A_Code/Resources/ability_ca
 - [x] Verificar que Aturdimiento de Trampa Congelante dura un turno de la ficha afectada, aunque pierda el turno, con la prueba aislada del prototipo.
 - [ ] Migrar la ficha confirmada de Fijar con el aumento o reducción de INT × 0,5 y una marca por Bandido. Verificar las reglas de periodicidad y vencimiento para las nuevas fichas en partida.
 - [ ] Migrar Penitencia (S4) al golpe Psicológico instantáneo y Silencio de 2 turnos definidos en S1.
-- [x] Verificar Rasgar D9/D15 con duración (0,3) y el mismo bono en daño instantáneo y periódico. El tipo Lacerante no crea por sí solo un estado. Sangrado usa el ID bleed y se declara en los efectos periódicos de las habilidades.
+- [x] Verificar Rasgar D9/D15 con Sangrado de 3 turnos y el mismo bono en daño instantáneo y periódico. El tipo Lacerante no crea por sí solo un estado. Sangrado usa el ID bleed y se declara en los efectos periódicos de las habilidades.
 - [x] Adaptar las trampas de área en AbilityCaster.Traps y AbilityCaster.Effects. Comprobar daño y estado solo de enemigos del equipo de colocación, con Trampa Arcana en una prueba aislada.
 - [ ] Integrar la ficha aprobada de Trampa Explosiva y comprobar en Unity Implosiva, Arcana y Explosiva con aliados, enemigos y lanzador en el radio.
 
@@ -338,7 +348,7 @@ Las decisiones confirmadas se trasladaron a sus fichas y requisitos. Las comprob
 - [x] **T4 · Mecanismo Sensible A19.** Mecanismo Sensible (A19) cambia a 2 el radio de activación y efecto de las trampas de área. Congelante conserva su casilla única. El daño base de todas las trampas aumenta un 25 %, incluida Congelante. Una base de 80 pasa a 100. La ficha usa Bono del efecto y vincula A19.01 y A19.02. Pendiente integrar y verificar ambos efectos en Unity.
 
 - [x] **B9 · Lanzar A12, Sigilo A23 y Escabullirse A24.** Lanzar sigue la regla de preparaciones: 0 PA, 2 turnos propios completos de enfriamiento y consumo al ejecutar la siguiente habilidad propia de alcance Corto, con alcance Largo. Sigilo limita la selección directa a una casilla y los efectos de área conservan su radio real. Los 2 PM de Escabullirse respetan el cierre de movimiento tras gastar el PA ordinario.
-- [x] **Duración de Corte Congelante A15 y Atemorizar A32.** Ambos tienen un golpe instantáneo seguido de un estado durante 2 turnos de la ficha afectada. Se registró (0,2) y se sincronizaron sus componentes por ID. Atemorizar aumenta un 20 % el daño del lanzador contra ese objetivo durante el estado.
+- [x] **Duración de Corte Congelante A15 y Atemorizar A32.** Ambos tienen un golpe instantáneo seguido de un estado durante 2 turnos de la ficha afectada. Se registraron 2 turnos y se sincronizaron sus componentes por ID. Atemorizar aumenta un 20 % el daño del lanzador contra ese objetivo durante el estado.
 
 - [x] **S1 · Luz Cegadora S2, Penitencia S4 y Rezo S5.** Luz Cegadora aplica Aturdimiento durante 2 turnos de la ficha afectada. Penitencia inflige daño Psicológico instantáneo y aplica Silencio durante 2 turnos de la ficha afectada. Rezo se prepara por 0 PA, tiene 2 turnos propios completos de enfriamiento y aumenta un 50 % la sanación base de la siguiente sanación antes de consumirse.
 - [ ] **Integrar S1 en Unity.** Verificar la duración y expiración de Aturdimiento y Silencio, el aumento de Rezo sobre la sanación base y el consumo de la preparación al ejecutar la sanación.
@@ -350,7 +360,7 @@ Las decisiones confirmadas se trasladaron a sus fichas y requisitos. Las comprob
 
 - [x] **L4 · Preparaciones y daño base.** Combo (L6) y Contundencia (L7) aplican su preparación al activarse y la consumen al ejecutar Golpear (L1). Remate y Golpe de gracia evalúan la vida previa al golpe y modifican su daño antes de mitigar. Contundencia aturde durante 1 turno de la ficha golpeada. Remate y Golpe de gracia aumentan un 50 % el daño base cuando la vida previa del objetivo está por debajo del 40 % y del 20 %, respectivamente. Queda pendiente integrar y verificar estas fichas en Unity.
 
-- [x] **L4 · Controles de Golpe Devastador L16, Golpe de Taser L34 y Golpe de Control L26.** Los tres golpes infligen daño Físico instantáneo. L16 y L34 aturden durante 1 turno de la ficha afectada. L26 reduce en 1 sus PM durante 1 turno. En el Excel, (0,1) expresa el golpe seguido del estado. Pendiente integrar y probar daño, aplicación y expiración en Unity.
+- [x] **L4 · Controles de Golpe Devastador L16, Golpe de Taser L34 y Golpe de Control L26.** Los tres golpes infligen daño Físico instantáneo. L16 y L34 aturden durante 1 turno de la ficha afectada. L26 reduce en 1 sus PM durante 1 turno. En el Excel, Duración indica 1 turno para el estado. Pendiente integrar y probar daño, aplicación y expiración en Unity.
 
 - [x] **B10 · Geometría de Pericia y escala de Brindis desleal.** Pericia amplía a Largo la selección directa y fija radio 1 para áreas centradas en el objetivo. Brindis desleal conserva alcance Corto y Viales de veneno conserva su radio hexagonal 2 alrededor del lanzador. Brindis usa INT del Bandido × 0,20 como puntos de daño antes de mitigar. Añade esa cantidad a los golpes del Bandido y la resta a los del enemigo durante 1 turno de cada ficha. Con INT 100, son +20 y −20 puntos.
 - [ ] **Integración B9 y B10.** Migrar Lanzar, Sigilo, Escabullirse, Pericia y Brindis desleal al catálogo y Unity. Verificar que A24.02 respeta el cierre de movimiento y que A29 conserva alcance Corto bajo Pericia. Para A26, probar áreas con víctimas a distancias distintas, la excepción de zona propia y la ausencia de ajuste en Viales.
