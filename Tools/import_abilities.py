@@ -214,6 +214,13 @@ def ability(row, effects):
 
 def main():
     sheets = workbook()
+    for sheet in CLASSES:
+        headers = sheets[sheet][0]
+        if (headers.get("P"), headers.get("U"), headers.get("Z")) != ("Usos", "Restricción", "Estado de diseño"):
+            raise ValueError(
+                f"El formato de {sheet} requiere migrar el exportador. "
+                "Consulta la revisión de fichas y trampas en Notas_Planes_v2.md."
+            )
     # Keep the established class IDs and metadata. The Clases sheet supplies
     # resolved parent relations and sub-specialization roles.
     metadata = json.loads(Path(__file__).with_name("class_metadata.json").read_text(encoding="utf-8"))
